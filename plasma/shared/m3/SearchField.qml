@@ -1,4 +1,5 @@
-// SearchField: M3 search bar, a fully rounded pill with a leading search icon.
+// SearchField: M3 search bar, a fully rounded pill with a leading search icon
+// and a Gemini rim (the only outline) while focused.
 
 import QtQuick
 
@@ -21,8 +22,17 @@ FocusScope {
         anchors.fill: parent
         radius: height / 2
         color: field.tokens.color.surfaceContainerHighest
-        border.width: input.activeFocus ? 2 : 0
-        border.color: field.tokens.color.primary
+    }
+
+    // The only outline: a Gemini rim on the edge of the pill while focused.
+    GeminiRim {
+        anchors.fill: parent
+        tokens: field.tokens
+        radius: height / 2
+        thickness: 2
+        active: true
+        baseOpacity: 0.9
+        visible: input.activeFocus
     }
 
     Symbol {

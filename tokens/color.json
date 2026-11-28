@@ -36,11 +36,11 @@
 
   "$comment_glass": "Project decision (not M3): opacity of the tonal glass tint (layer 3) per theme.",
   "glass": {
-    "tintOpacityDark": 0.62,
-    "tintOpacityLight": 0.68,
-    "highlightOpacityDark": 0.22,
-    "highlightOpacityLight": 0.55,
-    "rimOpacityDark": 0.55,
-    "rimOpacityLight": 0.45
+    "tintOpacityDark": 0.48,
+    "tintOpacityLight": 0.36,
+    "highlightOpacityDark": 0.32,
+    "highlightOpacityLight": 0.85,
+    "rimOpacityDark": 0.65,
+    "rimOpacityLight": 0.70
   }
 }

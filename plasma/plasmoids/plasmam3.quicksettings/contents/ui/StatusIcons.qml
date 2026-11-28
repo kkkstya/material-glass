@@ -28,13 +28,6 @@ MouseArea {
         return bars[Math.min(7, Math.floor(percent / 100 * 8))];
     }
 
-    Rectangle { // state layer, the island itself is the container
-        anchors.fill: parent
-        radius: height / 2
-        color: status.tokens.color.onSurface
-        opacity: status.expanded ? 0.12 : status.containsMouse ? 0.08 : 0
-    }
-
     RowLayout {
         id: row
         anchors.centerIn: parent

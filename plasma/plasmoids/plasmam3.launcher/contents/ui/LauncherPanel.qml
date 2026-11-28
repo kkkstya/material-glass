@@ -22,12 +22,12 @@ FocusScope {
     signal powerRequested()
 
     readonly property bool searching: search.text.length > 0
-    readonly property int frameMargin: 12  // dialogs/background hint margins of the Plasma style
 
     implicitWidth: 640
     implicitHeight: 600
 
     function reset() {
+        resolveAllApps();
         search.clear();
         grid.currentIndex = 0;
         grid.positionViewAtBeginning();
@@ -35,8 +35,26 @@ FocusScope {
     }
 
     function launchFromGrid(index) {
-        appsModel.trigger(index, "", null);
+        if (allApps)
+            allApps.trigger(index, "", null);
         panel.launched();
+    }
+
+    // "All Applications" submodel of the root model: the largest child (it holds every app).
+    // Kicker's AppsModel alone does not flatten the menu tree in Plasma 6.6 (it shows categories).
+    property var allApps: null
+    function resolveAllApps() {
+        let best = null;
+        let bestCount = -1;
+        for (let i = 0; i < rootModel.count; ++i) {
+            const child = rootModel.modelForRow(i);
+            if (child && child.count > bestCount) {
+                best = child;
+                bestCount = child.count;
+            }
+        }
+        if (best !== allApps)
+            allApps = best;
     }
 
     function launchFromResults(index) {
@@ -45,14 +63,28 @@ FocusScope {
         panel.launched();
     }
 
-    Kicker.AppsModel {
-        id: appsModel
+    Kicker.RootModel {
+        id: rootModel
         autoPopulate: true
+        appletInterface: panel.appletInterface
+        appNameFormat: 0 // name only
         flat: true
         sorted: true
         showSeparators: false
-        appNameFormat: 0 // name only
-        appletInterface: panel.appletInterface
+        showTopLevelItems: false
+        showAllApps: true
+        showAllAppsCategorized: false
+        showRecentApps: false
+        showRecentDocs: false
+        showPowerSession: false
+        showFavoritesPlaceholder: false
+        onCountChanged: panel.resolveAllApps()
+        Component.onCompleted: panel.resolveAllApps()
+    }
+
+    Connections {
+        target: panel.allApps
+        function onCountChanged() { panel.resolveAllApps(); }
     }
 
     Kicker.RunnerModel {
@@ -60,14 +92,6 @@ FocusScope {
         appletInterface: panel.appletInterface
         mergeResults: true
         query: search.text
-    }
-
-    M3.GeminiRim {
-        anchors.fill: parent
-        anchors.margins: -panel.frameMargin
-        tokens: panel.tokens
-        radius: panel.tokens.shape.extraLarge
-        active: panel.open
     }
 
     ColumnLayout {
@@ -90,17 +114,6 @@ FocusScope {
                 onMoveDown: panel.searching ? results.forceActiveFocus() : grid.forceActiveFocus()
             }
 
-            // Focus ring: the Gemini gradient, drifting faster while focused.
-            M3.GeminiRim {
-                anchors.fill: parent
-                anchors.margins: -3
-                tokens: panel.tokens
-                radius: height / 2
-                thickness: 2
-                active: true
-                baseOpacity: 0.9
-                visible: search.activeFocus || panel.searching
-            }
         }
 
         GridView {
@@ -109,7 +122,7 @@ FocusScope {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            model: appsModel
+            model: panel.allApps
             cellWidth: Math.floor(width / Math.max(1, Math.floor(width / 104)))
             cellHeight: 112
             keyNavigationWraps: true

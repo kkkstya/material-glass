@@ -1,8 +1,8 @@
-// SliderTile: a thick M3 Expressive slider used for volume and brightness.
+// SliderTile: M3 Expressive thick slider used for volume and brightness.
 //
-// The active part of the track is filled with the accent container color, a
-// thin handle bar is separated from both parts by a gap, and the icon sits
-// inside the start of the track (as in the quick settings reference).
+// Two separate tracks (active + inactive) with a real transparent 6px gap
+// around a taller 4px handle bar, large outer corners, small (4px) inner
+// corners adjacent to the handle, and a 4px stop indicator dot at the end.
 
 import QtQuick
 
@@ -21,56 +21,138 @@ Item {
     readonly property string accentCap: accent.charAt(0).toUpperCase() + accent.slice(1)
     readonly property real handleThickness: 4
     readonly property real gap: 6
+    readonly property real trackCross: 40
+    readonly property real outerRadius: 16
+    readonly property real innerRadius: 4
     readonly property real length: vertical ? height : width
-    readonly property real crossSize: vertical ? width : height
-    readonly property real handlePos: Math.max(crossSize / 2,
-                                               Math.min(length - handleThickness, value * length))
+    readonly property real clampedValue: Math.max(0, Math.min(1, value))
+    // Center of the handle bar along the slider axis.
+    readonly property real handlePos: handleThickness / 2
+                                      + clampedValue * Math.max(0, length - handleThickness)
+    readonly property real activeLen: Math.max(0, handlePos - handleThickness / 2 - gap)
+    readonly property real inactiveStart: handlePos + handleThickness / 2 + gap
+    readonly property real inactiveLen: Math.max(0, length - inactiveStart)
+    readonly property color activeColor: slider.tokens.color[slider.accent]
+    readonly property color onActiveColor: slider.tokens.color["on" + slider.accentCap]
+    readonly property color inactiveColor: slider.tokens.color.surfaceContainerHighest
 
-    implicitWidth: vertical ? 64 : 280
-    implicitHeight: vertical ? 200 : 56
+    implicitWidth: vertical ? 48 : 280
+    implicitHeight: vertical ? 200 : 48
     activeFocusOnTab: true
 
     function setFromPointer(x, y) {
-        const pos = vertical ? (height - y) : x;
-        const v = Math.max(0, Math.min(1, pos / length));
-        slider.moved(v);
+        const usable = Math.max(1, length - handleThickness);
+        const pos = (vertical ? (height - y) : x) - handleThickness / 2;
+        slider.moved(Math.max(0, Math.min(1, pos / usable)));
     }
 
-    // Inactive track (whole background).
-    Rectangle {
-        anchors.fill: parent
-        radius: slider.tokens.shape.largeIncreased
-        color: slider.tokens.color.surfaceContainerHighest
-    }
-
-    // Active track, from the start up to the gap before the handle.
-    Rectangle {
-        radius: slider.tokens.shape.largeIncreased
-        color: slider.tokens.color[slider.accent + "Container"]
+    // ---- Active track (horizontal): outerRadius on left, innerRadius on right ----
+    Item {
+        visible: !slider.vertical && slider.activeLen > 0.5
         x: 0
-        y: slider.vertical ? slider.height - height : 0
-        width: slider.vertical ? slider.width : Math.max(radius * 2, slider.handlePos - slider.gap)
-        height: slider.vertical ? Math.max(radius * 2, slider.handlePos - slider.gap) : slider.height
+        y: (slider.height - slider.trackCross) / 2
+        width: slider.activeLen
+        height: slider.trackCross
+        clip: true
+
+        Rectangle {
+            x: 0
+            y: 0
+            width: Math.min(parent.width, slider.outerRadius * 2)
+            height: parent.height
+            radius: Math.min(slider.outerRadius, parent.width / 2)
+            color: slider.activeColor
+        }
+        Rectangle {
+            visible: parent.width > slider.outerRadius
+            x: Math.min(parent.width / 2, slider.outerRadius)
+            y: 0
+            width: parent.width - x
+            height: parent.height
+            radius: Math.min(slider.innerRadius, width / 2)
+            color: slider.activeColor
+        }
     }
 
-    // Handle bar.
+    // ---- Inactive track (horizontal): innerRadius on left, outerRadius on right ----
+    Item {
+        visible: !slider.vertical && slider.inactiveLen > 0.5
+        x: slider.inactiveStart
+        y: (slider.height - slider.trackCross) / 2
+        width: slider.inactiveLen
+        height: slider.trackCross
+        clip: true
+
+        Rectangle {
+            visible: parent.width > slider.outerRadius
+            x: 0
+            y: 0
+            width: parent.width - Math.min(parent.width / 2, slider.outerRadius)
+            height: parent.height
+            radius: Math.min(slider.innerRadius, width / 2)
+            color: slider.inactiveColor
+        }
+        Rectangle {
+            x: parent.width - width
+            y: 0
+            width: Math.min(parent.width, slider.outerRadius * 2)
+            height: parent.height
+            radius: Math.min(slider.outerRadius, parent.width / 2)
+            color: slider.inactiveColor
+        }
+
+        // M3 Expressive stop indicator dot at the trailing end.
+        Rectangle {
+            visible: parent.width >= 18
+            width: 4
+            height: 4
+            radius: 2
+            color: slider.activeColor
+            opacity: 0.7
+            anchors.verticalCenter: parent.verticalCenter
+            x: parent.width - 12
+        }
+    }
+
+    // ---- Vertical fallback tracks ----
     Rectangle {
-        color: slider.tokens.color[slider.accent]
-        radius: slider.handleThickness / 2
-        width: slider.vertical ? slider.width - 8 : slider.handleThickness
-        height: slider.vertical ? slider.handleThickness : slider.height - 8
-        x: slider.vertical ? 4 : slider.handlePos - slider.handleThickness / 2
-        y: slider.vertical ? slider.height - slider.handlePos - slider.handleThickness / 2 : 4
+        visible: slider.vertical && slider.inactiveLen > 0.5
+        x: (slider.width - slider.trackCross) / 2
+        y: 0
+        width: slider.trackCross
+        height: slider.inactiveLen
+        radius: Math.min(slider.outerRadius, height / 2)
+        color: slider.inactiveColor
+    }
+    Rectangle {
+        visible: slider.vertical && slider.activeLen > 0.5
+        x: (slider.width - slider.trackCross) / 2
+        y: slider.height - slider.activeLen
+        width: slider.trackCross
+        height: slider.activeLen
+        radius: Math.min(slider.outerRadius, height / 2)
+        color: slider.activeColor
     }
 
+    // ---- Handle bar (taller than track, 4dp wide, full pill) ----
+    Rectangle {
+        color: slider.activeColor
+        radius: slider.handleThickness / 2
+        width: slider.vertical ? slider.width : slider.handleThickness
+        height: slider.vertical ? slider.handleThickness : slider.height
+        x: slider.vertical ? 0 : slider.handlePos - slider.handleThickness / 2
+        y: slider.vertical ? slider.height - slider.handlePos - slider.handleThickness / 2 : 0
+    }
+
+    // ---- Leading icon ----
     Symbol {
         tokens: slider.tokens
         name: slider.icon
-        size: 24
+        size: 22
         filled: true
-        color: slider.tokens.color["on" + slider.accentCap + "Container"]
-        x: slider.vertical ? (slider.width - width) / 2 : 16
-        y: slider.vertical ? slider.height - height - 16 : (slider.height - height) / 2
+        color: slider.activeLen >= 42 ? slider.onActiveColor : slider.tokens.color.onSurfaceVariant
+        x: slider.vertical ? (slider.width - width) / 2 : 12
+        y: slider.vertical ? slider.height - height - 12 : (slider.height - height) / 2
 
         MouseArea {
             anchors.fill: parent
@@ -86,12 +168,12 @@ Item {
         preventStealing: true
         onPressed: mouse => slider.setFromPointer(mouse.x, mouse.y)
         onPositionChanged: mouse => slider.setFromPointer(mouse.x, mouse.y)
-        onWheel: wheel => slider.moved(Math.max(0, Math.min(1, slider.value + (wheel.angleDelta.y > 0 ? 0.05 : -0.05))))
+        onWheel: wheel => slider.moved(Math.max(0, Math.min(1, slider.clampedValue + (wheel.angleDelta.y > 0 ? 0.05 : -0.05))))
     }
 
-    Keys.onLeftPressed: slider.moved(Math.max(0, slider.value - 0.05))
-    Keys.onDownPressed: slider.moved(Math.max(0, slider.value - 0.05))
-    Keys.onRightPressed: slider.moved(Math.min(1, slider.value + 0.05))
-    Keys.onUpPressed: slider.moved(Math.min(1, slider.value + 0.05))
+    Keys.onLeftPressed: slider.moved(Math.max(0, slider.clampedValue - 0.05))
+    Keys.onDownPressed: slider.moved(Math.max(0, slider.clampedValue - 0.05))
+    Keys.onRightPressed: slider.moved(Math.min(1, slider.clampedValue + 0.05))
+    Keys.onUpPressed: slider.moved(Math.min(1, slider.clampedValue + 0.05))
     Accessible.role: Accessible.Slider
 }

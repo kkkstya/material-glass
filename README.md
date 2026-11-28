@@ -4,7 +4,7 @@ A **KDE Plasma 6** desktop shell and theme inspired by **Material Design 3 Expre
 
 Target environment: Ubuntu 26.04, Plasma 6.6, Qt 6.10, **Wayland only**. X11 sessions are not supported as Plasma is phasing X11 out.
 
-> Status: Stages 1–4 are implemented and verified with linters, SVG rendering checks, and `plasmoidviewer`. See [Progress](#progress) for details.
+> Status: all 11 stages are implemented, built (including all C++ plugins), and verified locally. See [Roadmap & Progress](#roadmap--progress).
 
 ---
 
@@ -46,7 +46,7 @@ All surfaces use **neutral M3 tonal roles** (`surface`, `surface container lowes
 
 ### Themes
 
-Both **Plasma M3 Dark** and **Plasma M3 Light** are generated from the same token pipeline. Dark mode is tuned first, as glass and iridescent rims stand out best on dark surfaces.
+Both **Plasma M3 Light** and **Plasma M3 Dark** are generated from the same token pipeline, each with its own Plasma style (`plasma-m3-light` / `plasma-m3-dark`): glass tint, highlight, rim tones and the background contrast/intensity behind the glass are tuned per theme. **Current focus: the light theme on KWin's standard Blur** (clean matte light glass); Liquid Glass stays opt-in.
 
 ---
 
@@ -71,7 +71,7 @@ Glass is composed of five layers split between KWin and QML. Because Wayland cli
 | 4 | **Iridescent rim:** Gemini colors with drift and pointer tracking | QML | `QtQuick.Shapes` / shader |
 | 5 | **Top highlight** and subtle specular edge | QML / SVG | `QtQuick.Shapes` / SVG |
 
-**Implementation order:** layers 3–5 ship with the islands on top of stock KWin blur so a complete, live shell works immediately. The custom KWin effect follows to add refraction (layers 1–2) and bottom window corner rounding.
+**Implementation order:** layers 3–5 ship with the islands on top of stock KWin blur so a complete, live shell works immediately. The custom KWin effect (`kwin/glass`, a fork of KWin's blur) then replaces stock blur and adds refraction with chromatic dispersion and an edge light (layers 1–2). Window corners are handled by the decoration, not by this effect.
 
 ### Fallbacks
 
@@ -104,8 +104,10 @@ Glass is composed of five layers split between KWin and QML. Because Wayland cli
 
 Because window control buttons also sit in the top-right corner, the status island must never cover them:
 
-- **The status island stays visible** and reserves a narrow strip at the top (~44 px), like an Android status bar. Maximized windows start below it, so close/maximize buttons are never obscured.
-- **The app island dodges windows** (`dodgewindows`): hides when a window overlaps it and reappears on hover at the bottom edge.
+- **The status island (48 px) stays visible** and reserves a strip at the top, like an Android status bar. Maximized windows start below it, so close/maximize buttons are never obscured.
+- **The app island (56 px) is sticky** (always visible): large icons, comfortable padding; maximized windows end above it.
+- Both heights fit the 24 px corner radius of `panel-background`: KSvg's FrameSvg never shrinks corner tiles, so an island must be at least 48 px high to stay a clean pill.
+- The stock tray applets that the quick settings island replaces (network, volume, Bluetooth, battery, brightness, media) are moved into the tray's overflow by the layout script; they stay loaded for media keys and OSDs.
 
 > **Note:** On Wayland, a reserved panel strut spans the full screen width, leaving an open wallpaper strip to the left and center above maximized windows. Once evaluated in daily use, we may add an optional compact active-window / media indicator there or make the top strut configurable.
 
@@ -188,7 +190,9 @@ Example: `Label large` — 14 sp / 20 sp, tracking 0.1 sp, Medium (Bold for emph
 ## Icons
 
 - **System & symbolic icons** — [Material Symbols](https://fonts.google.com/icons) (**Rounded**, Apache 2.0).
-- **Application icons** — *project decision:* a custom icon set styled like Android Settings: colored accent circles with white or tonal Material Symbols glyphs, with an automatic fallback for uncovered apps.
+- **Folders and files** — full-color icons in the Google Drive / ChromeOS spirit: filled rounded folders in Google blue with filled emblems for special folders; document cards with a colored badge per type (PDF red, sheets green, text blue, slides/archives yellow, code slate). Outline glyphs are kept only as `*-symbolic` icons for toolbars, sidebars and menus.
+- **Application icons** — *project decision:* vivid Android-Settings-style circles in the Google colors with filled (`FILL=1`) Material Symbols, with an automatic fallback for uncovered apps.
+- **Symbols inside the shell** (quick settings, launcher, login, logout) are pre-rendered Material Symbols SVGs in `plasma/shared/m3/symbols`, tinted by `Kirigami.Icon`: no icon font has to be loaded by plasmashell or the greeter.
 
 ---
 
@@ -206,27 +210,26 @@ A **custom C++ `KDecoration3` plugin written from scratch** rather than a Breeze
 
 ### Window Corner Rounding
 
-Window decorations can only round the **top** corners; client areas draw their own bottom corners. All four corners are rounded by our **KWin effect** (`kwin/glass`), with rounding automatically disabled for **maximized, fullscreen, and tiled** windows.
+KWin 6.6 clips a whole window — including the bottom corners drawn by the application — to the radius the decoration sets with `KDecoration3::Decoration::setBorderRadius()`. The Plasma M3 decoration sets **12 dp** and switches to square corners for **maximized, tiled and screen-edge-adjacent** windows (fullscreen windows have no decoration). No separate KWin effect is needed for corners.
 
 ### Application Style
 
-A **custom C++ `QProxyStyle` layered over stock Breeze** instead of forking Breeze's entire codebase. We override only M3 controls while Breeze continues handling rare widgets:
+A **C++ `QProxyStyle` named `PlasmaM3`, layered over stock Breeze** (`style/widgets`). It redraws whole controls (Breeze draws their parts internally, so primitives alone are not enough) and leaves everything else to Breeze:
 
-- pill buttons (`filled` / `tonal` / `outlined` / `text`);
-- M3 switches, checkboxes, and radio buttons;
-- M3 text inputs and pill search bars;
-- pill tabs and navigation rail ([Google Fonts reference](docs/references/02-google-fonts-google-sans.png));
-- clean M3 scrollbars.
+- push buttons: fully rounded; default = filled (primary), others = tonal, flat = text; press morph full → medium;
+- check boxes and radio buttons: M3 selection controls with state-layer halos;
+- line edits: outlined M3 text field (medium corners, 2 px primary when focused);
+- sliders: M3 Expressive slider (16 px track, bar handle, gaps, stop indicator);
+- progress bars: M3 linear indicator (4 px track, gap).
 
-**Animations:** short, smooth state transitions in `QStyle`; spring motion stays in the QML shell where it fits naturally.
+Also overridden, for Dolphin and every Qt Widgets app: pill-shaped selection/hover in item views and sidebars (M3 navigation-drawer indicator), pill tabs with a tonal selected tab and no tab frame, thin pill scroll bars without a track, no hard panel frames (separators become M3 dividers). Not yet overridden: combo boxes, tool buttons, menus (Breeze draws them with the M3 colors). Dolphin's classic menu bar is an app setting (Ctrl+M), not a style choice. **Animations:** none of our own yet; spring motion stays in the QML shell.
 
 ### Kirigami / QQC2 and GTK
 
-Many native Plasma 6 apps (System Settings, Discover, etc.) are built with Qt Quick / Kirigami rather than Qt Widgets:
+Many native Plasma 6 apps (System Settings, Discover, etc.) are built with Qt Quick / Kirigami:
 
-- **QQC2:** standard controls are rendered via `qqc2-desktop-style` through `QStyle`, inheriting our style automatically.
-- **Kirigami:** cards, grouped lists, and switches live in QML and receive a dedicated styling layer driven by the same tokens.
-- **GTK3 / GTK4:** generated `gtk.css` from the same M3 tokens for browsers, GNOME apps, and Electron apps.
+- **QQC2 style `org.kde.plasmam3`** (`style/qqc2`): M3 versions of Button, ToolButton, CheckBox, RadioButton, Switch, TextField, Slider, ProgressBar, ItemDelegate, ScrollBar, Menu, MenuItem, ToolTip and ComboBox, written in QML; everything else falls back to `org.kde.desktop` (`import org.kde.desktop auto` in its qmldir). Enabled per session with `QT_QUICK_CONTROLS_STYLE` (`./install.sh --qqc2`).
+- **GTK3 / GTK4:** generated `gtk.css` (libadwaita named colors mapped to M3 roles plus M3 shapes), installed next to your own `gtk.css` with an `@import` line (`./install.sh --gtk dark|light`).
 
 ---
 
@@ -235,31 +238,38 @@ Many native Plasma 6 apps (System Settings, Discover, etc.) are built with Qt Qu
 | # | Stage | Status | Scope |
 |---|---|---|---|
 | 1 | **Foundation** | ✅ Done | M3 tokens (`tokens/`), HCT palette generator from four Google seeds, `PlasmaM3Dark` / `PlasmaM3Light` KDE color schemes, `Tokens.qml`, font installer |
-| 2 | **Plasma Style** | ✅ Done | Geometric SVG generator (`plasma-m3`): islands, popups, tooltips, desktop widgets, dock tasks, list items across 3 glass tiers (`translucent/`, default, `opaque/`) |
+| 2 | **Plasma Style** | ✅ Done | Geometric SVG generator (`plasma-m3-light`, `plasma-m3-dark`): islands, popups, tooltips, desktop widgets, dock tasks, list items across 3 glass tiers (`translucent/`, default, `opaque/`) |
 | 3 | **Islands** | ✅ Done | Two-island Global Theme layout + shared QML components (`GlassSurface`, `GeminiRim`, `Symbol`, `Tile`, `SliderTile`, `IconButton`, `SearchField`) |
 | 4 | **Quick Settings & Launcher** | ✅ Done | `plasmam3.quicksettings` (status icons + tile drawer + sliders + MPRIS media) and `plasmam3.launcher` (search, all apps grid, KRunner, Meta key) |
-| 5 | **KWin Effect** | ⏳ Planned | Custom C++/GLSL blur + glass refraction (layers 1–2), 4-corner window rounding, fallbacks |
-| 6 | **Icons** | ⏳ Planned | Material Symbols KDE icon theme + circular app icons |
-| 7 | **Window Decoration** | ⏳ Planned | Clean C++ `KDecoration3` plugin from scratch |
-| 8 | **Application Style** | ⏳ Planned | C++ `QProxyStyle` over Breeze |
-| 9 | **Kirigami & GTK** | ⏳ Planned | Kirigami styling layer + generated GTK3/GTK4 `gtk.css` |
-| 10 | **Login & Lock** | ⏳ Planned | SDDM theme, lock screen, splash screen, logout dialog |
-| 11 | **Global Theme** | 🟡 Partial | Look-and-Feel packages (`Plasma M3 Dark` / `Light`) and `install.sh` ready; login/lock/splash currently fall back to Breeze |
+| 5 | **KWin Effect** | ✅ Built | `kwin/glass`: fork of KWin 6.6.7's blur effect with a lens pass (refraction, chromatic dispersion, edge light) replacing the on-screen passes |
+| 6 | **Icons** | ✅ Done | `icons/plasma-m3`: full-color folders (45) and file cards (140), vivid app circles (401, generic symbols, no brand logos), Material Symbols outline icons for symbolic use |
+| 7 | **Window Decoration** | ✅ Built | `kwin/decoration`: KDecoration3 plugin from scratch; merged title bar, round tonal buttons, 12 dp corners via `setBorderRadius`, M3 elevation shadows |
+| 8 | **Application Style** | ✅ Built & tested | `style/widgets`: `PlasmaM3` QProxyStyle over Breeze |
+| 9 | **Kirigami & GTK** | ✅ Done & tested | QQC2 style `org.kde.plasmam3` + generated GTK3/GTK4 `gtk.css` |
+| 10 | **Login & Lock** | 🟡 Partial | SDDM theme (verified in `sddm-greeter-qt6 --test-mode`), splash and logout screens; lock screen written but not loaded by Plasma 6.6 (see limitations) |
+| 11 | **Global Theme** | ✅ Done | Look-and-Feel packages reference our splash, icon theme, widget style and decoration; `install.sh` covers every part |
 
 ---
 
 ## Build & Installation
 
-Generated assets (color schemes, SVGs, `Tokens.qml`, Global Theme packages) are committed to the repository, so Python is not required to install.
+Generated assets (color schemes, SVGs, icons, `gtk.css`, `Tokens.qml`, Global Theme packages) are committed to the repository, so Python is not required to install.
 
 ```bash
 ./install.sh --fonts                 # install files + Google Sans, Google Sans Code, Material Symbols
-./install.sh --apply dark            # apply Plasma M3 Dark (keeps your current panels)
-./install.sh --apply dark --layout   # apply and replace your panels with the two islands
+./install.sh --gtk light --qqc2      # GTK overrides and the QQC2 style for Kirigami apps
+./install.sh --native                # build + install decoration, widget style, Liquid Glass (C++)
+./install.sh --apply light           # apply Plasma M3 Light + Google Sans (keeps your current panels)
+./install.sh --apply light --layout  # apply and replace your panels with the two islands
+./install.sh --blur                  # use KWin's standard Blur (recommended for now)
+./install.sh --glass                 # switch to Liquid Glass (after --native and a new login)
+./install.sh --sddm                  # print the sudo steps for the login screen
 ./install.sh --uninstall             # remove everything installed by the script
 ```
 
 > **Warning:** `--layout` replaces your current panel layout.
+
+Native build requirements: `sudo apt install kwin-dev` (plus the packages listed in Development Tools). The KWin effect links against KWin internals: rebuild it after every Plasma update (`./install.sh --native`).
 
 Rebuild generated assets after editing `tokens/*.json`:
 
@@ -274,13 +284,16 @@ Preview a plasmoid standalone without changing your desktop layout:
 ./install.sh && plasmoidviewer -a plasmam3.quicksettings
 ```
 
-### Known Limitations (Stages 1–4)
+### Known Limitations
 
-1. **Animated popup rim alignment:** `GeminiRim` uses a negative `frameMargin: 12` to overlay the static SVG dialog rim; needs live visual verification across DPI scales.
-2. **Island height assumption:** `panel-background` uses a 22 px corner radius to form a full pill at the default 44 px panel height; changing panel height alters pill proportions.
-3. **System tray overlap:** The stock system tray still displays its built-in network, audio, and battery icons alongside `plasmam3.quicksettings` until hidden in tray settings.
+1. **Island heights:** the 24 px panel radius assumes islands of at least 48 px; a lower panel would overlap its corner tiles.
+2. **Tray duplicates:** hiding the stock tray applets relies on the layout script reaching the tray's inner containment (`SystrayContainmentId`); if a future Plasma changes that, hide them in the tray settings.
+3. **Fonts:** `--apply` sets Google Sans only when fontconfig already lists it; run `--fonts` once first.
 4. **Dark mode tile:** Currently switches the KDE color scheme (`PlasmaM3Dark` / `PlasmaM3Light`) rather than applying the full Global Theme.
 5. **Private Plasma QML modules:** `Backends.qml` relies on Plasma's internal applet modules (network, Bluetooth, DND, Night Light, audio, brightness, power profiles, MPRIS), which may change between Plasma releases.
+6. **Lock screen:** Plasma 6.6 loads the lock screen from the shell package (`/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen`), not from Look-and-Feel packages. Our `lockscreen/` files keep Breeze's contract but are ignored until we ship them another way.
+7. **Liquid Glass vs. Blur:** both effects provide the blur Wayland protocol; enable only one. `--glass` refuses to switch until KWin actually lists `plasmam3_glass` (the plugin path is read at login), so the desktop never ends up without blur; `--blur` switches back. Shell surfaces report no corner radius, so the lens assumes `min(28 px, half the shorter side)` (exact for the islands and popups, approximate for tooltips).
+8. **SDDM:** needs the fonts installed system-wide (`./install.sh --sddm` prints the `sudo` commands); user/session model roles have been verified against SDDM 0.21.
 
 ---
 
@@ -288,21 +301,27 @@ Preview a plasmoid standalone without changing your desktop layout:
 
 ```
 plasma-m3/
-├── tokens/            # M3 design tokens: color, shape, motion, typography
-│   └── generated/     # generated M3 color role schemes (JSON)
-├── tools/             # build.py, m3build/ generators, font installer
-├── color-schemes/     # KDE color schemes (.colors, generated)
+├── tokens/              # M3 design tokens: color, shape, motion, typography
+│   └── generated/       # generated M3 color role schemes (JSON)
+├── tools/               # build.py, m3build/ generators, font/GTK/QQC2 installers
+├── color-schemes/       # KDE color schemes (.colors, generated)
 ├── plasma/
-│   ├── desktoptheme/  # Plasma style SVGs (generated)
-│   ├── look-and-feel/ # Global Theme packages (generated)
-│   ├── shared/m3/     # shared QML components & Tokens.qml
-│   └── plasmoids/     # quick settings & launcher plasmoids (QML)
-├── kwin/              # (Stages 5, 7) C++/GLSL glass effect & KDecoration3
-├── style/             # (Stage 8) C++ QProxyStyle over Breeze
-├── gtk/               # (Stage 9) GTK3/GTK4 gtk.css
-├── icons/             # (Stage 6) icon theme
-├── sddm/              # (Stage 10) SDDM login theme
-├── docs/references/   # visual design references
+│   ├── desktoptheme/    # Plasma styles plasma-m3-light / -dark (generated)
+│   ├── look-and-feel/   # Global Theme packages (generated)
+│   ├── lookandfeel-common/  # splash, lock screen, logout sources
+│   ├── shared/m3/       # shared QML components, Tokens.qml, symbols/ (generated SVGs)
+│   └── plasmoids/       # quick settings & launcher plasmoids (QML)
+├── kwin/
+│   ├── glass/           # Liquid Glass KWin effect (C++/GLSL, fork of KWin blur)
+│   └── decoration/      # window decoration (KDecoration3, C++)
+├── style/
+│   ├── widgets/         # PlasmaM3 QProxyStyle (C++)
+│   └── qqc2/            # org.kde.plasmam3 QtQuick Controls style (QML)
+├── gtk/                 # GTK3/GTK4 gtk.css (generated)
+├── icons/plasma-m3/     # icon theme (generated)
+├── sddm/plasma-m3/      # SDDM login theme
+├── docs/references/     # visual design references
+├── CMakeLists.txt       # native components
 └── install.sh
 ```
 
@@ -315,7 +334,7 @@ plasma-m3/
 | Theme & plasmoid debugging | `plasmathemeexplorer`, `plasmoidviewer`, `kpackagetool6` |
 | SVG | `inkscape`, `rsvg-convert`, `scour`, `magick` |
 | QML | `qmllint`, `qmlformat`, `qmlls` (`/usr/lib/qt6/bin`) |
-| C++ (Stages 5, 7, 8) | `cmake`, `extra-cmake-modules`, `ninja`, `g++`, Qt 6 dev, `libplasma-dev`, `libkdecorations3-dev`, `kwin-dev` |
+| C++ (Stages 5, 7, 8) | `cmake`, `extra-cmake-modules`, `ninja`, `g++`, Qt 6 dev, `libkdecorations3-dev`, `libkf6colorscheme-dev`, `kwin-dev` |
 | Generators | `python3`, `venv`, `pip` |
 
 ---

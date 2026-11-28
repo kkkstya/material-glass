@@ -1,0 +1,18 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Plasma M3 contributors"
+            }
+        ],
+        "Category": "",
+        "Description": "Material Design 3 Expressive with Liquid Glass and Gemini colors (dark)",
+        "EnabledByDefault": true,
+        "Id": "plasma-m3-dark",
+        "License": "GPL-3.0-or-later",
+        "Name": "Plasma M3 Dark",
+        "Version": "0.2.0",
+        "Website": ""
+    },
+    "X-Plasma-API": "5.0"
+}

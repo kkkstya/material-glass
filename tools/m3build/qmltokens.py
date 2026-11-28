@@ -39,14 +39,20 @@ def build_qml(schemes: dict, color: dict, shape: dict, motion: dict, typo: dict)
 
     return f"""{HEADER}
 import QtQuick
-import org.kde.kirigami as Kirigami
 
 Item {{
     id: root
     visible: false
 
+    SystemPalette {{
+        id: sysPalette
+        colorGroup: SystemPalette.Active
+    }}
+
     // Dark when the active KDE color scheme has a dark window background.
-    readonly property bool dark: Kirigami.Theme.backgroundColor.hslLightness < 0.5
+    // SystemPalette reads QPalette::Window directly, avoiding panel/popup
+    // Kirigami.Theme colorSet overrides (e.g. dark Complementary sets in light themes).
+    readonly property bool dark: sysPalette.window.hslLightness < 0.5
 
     // M3 color roles of the active theme (primary, surfaceContainer, ...).
     readonly property var color: dark ? darkColors : lightColors

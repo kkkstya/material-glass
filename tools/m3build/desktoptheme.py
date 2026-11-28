@@ -1,4 +1,4 @@
-"""Generate the Plasma style (desktop theme) "plasma-m3" as plain SVG files.
+"""Generate the Plasma styles (desktop themes) "plasma-m3-light" and "plasma-m3-dark" as plain SVG files.
 
 Plasma draws panels, popups and tooltips with FrameSvg: a 9-slice frame made of
 named elements (topleft, top, ..., center) plus optional prefixes ("mask-",
@@ -7,12 +7,13 @@ corner radius always matches tokens/shape.json.
 
 Glass layers drawn by the SVG (project decision, not M3):
   3. tonal tint  - ColorScheme-Background at the glass tint opacity
-  4. rainbow rim - 1px stroke; each corner owns one Gemini color and the edges
+  4. rainbow rim - 1px filled ring; each corner owns one Gemini color and the edges
                    blend between neighbours, so the ring is continuous
-  5. highlight   - 1px white line along the top edge and top corners
+  5. highlight   - 1px white band along the top edge and top corners
 Layers 1-2 (blur, lens) come from KWin through the "mask-" elements.
 
-The theme has no "colors" file, so it follows the active KDE color scheme.
+The themes have no "colors" file, so they follow the active KDE color scheme; the
+light and dark variants differ in glass strength, rim tones and background contrast.
 """
 
 from __future__ import annotations
@@ -33,11 +34,14 @@ class Frame:
 
     prefix: str = ""
     radius: int = 12
-    tint: str | None = "ColorScheme-Background"  # color class of the fill
+    inset: int | tuple[int, int] = 0  # transparent outer padding: uniform or (inset_x, inset_y)
+    tint: str | None = "ColorScheme-Background"  # CSS class or hex color (#RRGGBB)
     tint_opacity: float = 1.0
     rim: bool = False
+    rim_width: float = 1.25
     rim_opacity: float = 0.5
     highlight_opacity: float = 0.0
+    inner_sheen_opacity: float = 0.0
     margins: tuple[int, int, int, int] | None = None  # left, top, right, bottom
     mask: bool = False
     shadow: int = 0  # shadow size in px, 0 = none
@@ -135,15 +139,24 @@ class SvgDoc:
     def add_frame(self, f: Frame) -> None:
         name = lambda n: f"{f.prefix}-{n}" if f.prefix else n
         r = max(f.radius, 1)
-        fill = (f' class="{f.tint}" style="fill:currentColor;fill-opacity:{f.tint_opacity:g}"'
-                if f.tint else ' fill="none"')
+        if isinstance(f.inset, tuple):
+            ix, iy = max(f.inset[0], 0), max(f.inset[1], 0)
+        else:
+            ix = iy = max(f.inset, 0)
+        tx, ty = ix + r, iy + r  # corner tile width/height and edge thicknesses
+        if not f.tint:
+            fill = ' fill="none"'
+        elif f.tint.startswith("#"):
+            fill = f' fill="{f.tint}" fill-opacity="{f.tint_opacity:g}"'
+        else:
+            fill = f' class="{f.tint}" style="fill:currentColor;fill-opacity:{f.tint_opacity:g}"'
         quarter = {  # filled quarter disc of each corner tile, tile-local coordinates
-            "topleft": f"M0,{r} A{r},{r} 0 0 1 {r},0 L{r},{r} Z",
-            "topright": f"M0,0 A{r},{r} 0 0 1 {r},{r} L0,{r} Z",
+            "topleft": f"M{ix},{ty} A{r},{r} 0 0 1 {tx},{iy} L{tx},{ty} Z",
+            "topright": f"M0,{iy} A{r},{r} 0 0 1 {r},{ty} L0,{ty} Z",
             "bottomright": f"M{r},0 A{r},{r} 0 0 1 0,{r} L0,0 Z",
-            "bottomleft": f"M{r},{r} A{r},{r} 0 0 1 0,0 L{r},0 Z",
+            "bottomleft": f"M{tx},{r} A{r},{r} 0 0 1 {ix},0 L{tx},0 Z",
         }
-        sizes = {"top": (EDGE, r), "bottom": (EDGE, r), "left": (r, EDGE), "right": (r, EDGE),
+        sizes = {"top": (EDGE, ty), "bottom": (EDGE, ty), "left": (tx, EDGE), "right": (tx, EDGE),
                  "center": (EDGE, EDGE)}
 
         # Gemini rim: TL blue, TR red, BR yellow, BL green; edges blend between corners.
@@ -155,44 +168,69 @@ class SvgDoc:
             "bottom": (corner_color["bottomleft"], corner_color["bottomright"], False),
             "left": (corner_color["topleft"], corner_color["bottomleft"], True),
         }
-        a = 0.5  # rim stroke sits half a pixel inside the edge
-        h = 1.5  # highlight sits one pixel below the rim
-        arc = {
-            "topleft": lambda d: f"M{d},{r} A{r - d},{r - d} 0 0 1 {r},{d}",
-            "topright": lambda d: f"M0,{d} A{r - d},{r - d} 0 0 1 {r - d},{r}",
-            "bottomright": lambda d: f"M{r - d},0 A{r - d},{r - d} 0 0 1 0,{r - d}",
-            "bottomleft": lambda d: f"M{r},{r - d} A{r - d},{r - d} 0 0 1 {d},0",
-        }
+        # Rim and highlight are FILLED quarter rings, never strokes: Qt SVG adds half the
+        # stroke width to an element's bounds, which made corner tiles 0.5px larger than
+        # the edge tiles and showed as seams around every frame.
+        def ring(corner: str, outer: float, inner: float) -> str:
+            ro, ri = r - outer, r - inner
+            return {
+                "topleft": f"M{ix + outer},{ty} A{ro},{ro} 0 0 1 {tx},{iy + outer} L{tx},{iy + inner} A{ri},{ri} 0 0 0 {ix + inner},{ty} Z",
+                "topright": f"M0,{iy + outer} A{ro},{ro} 0 0 1 {ro},{ty} L{ri},{ty} A{ri},{ri} 0 0 0 0,{iy + inner} Z",
+                "bottomright": f"M{ro},0 A{ro},{ro} 0 0 1 0,{ro} L0,{ri} A{ri},{ri} 0 0 0 {ri},0 Z",
+                "bottomleft": f"M{tx},{ro} A{ro},{ro} 0 0 1 {ix + outer},0 L{ix + inner},0 A{ri},{ri} 0 0 0 {tx},{ri} Z",
+            }[corner]
 
+        rw = f.rim_width if f.rim else 0.0
+        sw = 1.5 if f.rim else 1.0
         for corner in CORNERS:
             shapes = [f'<path d="{quarter[corner]}"{fill}/>'] if f.tint else []
-            if f.rim:
-                shapes.append(f'<path d="{arc[corner](a)}" fill="none" stroke="{corner_color[corner]}" '
-                              f'stroke-opacity="{f.rim_opacity:g}" stroke-width="1"/>')
-            if f.highlight_opacity and corner.startswith("top") and r > 2:
+            if f.inner_sheen_opacity and r > rw + sw + 0.5:
+                shapes.append(f'<path d="{ring(corner, rw, rw + sw)}" fill="#fff" '
+                              f'fill-opacity="{f.inner_sheen_opacity:g}"/>')
+            if f.rim and r > rw:
+                shapes.append(f'<path d="{ring(corner, 0, rw)}" fill="{corner_color[corner]}" '
+                              f'fill-opacity="{f.rim_opacity:g}"/>')
+            if f.highlight_opacity and corner.startswith("top") and r > rw + 1.5:
                 hid = self._gradient("#fff", "#fff", True, f.highlight_opacity, 0)
-                shapes.append(f'<path d="{arc[corner](h)}" fill="none" stroke="url(#{hid})" stroke-width="1"/>')
-            self._tile(name(corner), r, r, shapes)
+                shapes.append(f'<path d="{ring(corner, rw, rw + 1.5)}" fill="url(#{hid})"/>')
+            self._tile(name(corner), tx, ty, shapes)
 
-        # Straight edge rims are 1px rects rather than 0-height/0-width paths:
+        # Straight edge rims are filled rects rather than 0-height/0-width paths:
         # SVG 1.1 objectBoundingBox gradients are ignored on degenerate bboxes.
+        fill_rect = {
+            "top": (0, iy, EDGE, r),
+            "bottom": (0, 0, EDGE, r),
+            "left": (ix, 0, r, EDGE),
+            "right": (0, 0, r, EDGE),
+        }
         edge_rect = {
-            "top": (0, 0, EDGE, 1),
-            "bottom": (0, r - 1, EDGE, 1),
-            "left": (0, 0, 1, EDGE),
-            "right": (r - 1, 0, 1, EDGE),
+            "top": (0, iy, EDGE, rw),
+            "bottom": (0, r - rw, EDGE, rw),
+            "left": (ix, 0, rw, EDGE),
+            "right": (r - rw, 0, rw, EDGE),
+        }
+        sheen_rect = {
+            "top": (0, iy + rw, EDGE, sw),
+            "bottom": (0, r - rw - sw, EDGE, sw),
+            "left": (ix + rw, 0, sw, EDGE),
+            "right": (r - rw - sw, 0, sw, EDGE),
         }
         for edge in ("top", "right", "bottom", "left"):
             w, ht = sizes[edge]
-            shapes = [f'<rect width="{w}" height="{ht}"{fill}/>'] if f.tint else []
+            fx, fy, fw, fh = fill_rect[edge]
+            shapes = [f'<rect x="{fx:g}" y="{fy:g}" width="{fw:g}" height="{fh:g}"{fill}/>'] if f.tint else []
+            if f.inner_sheen_opacity:
+                sx, sy, sw_r, sh_r = sheen_rect[edge]
+                shapes.append(f'<rect x="{sx:g}" y="{sy:g}" width="{sw_r:g}" height="{sh_r:g}" fill="#fff" '
+                              f'fill-opacity="{f.inner_sheen_opacity:g}"/>')
             if f.rim:
                 c1, c2, vertical = edge_grad[edge]
                 gid = self._gradient(c1, c2, vertical)
-                rx, ry, rw, rh = edge_rect[edge]
-                shapes.append(f'<rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" fill="url(#{gid})" '
+                rx, ry, rw_r, rh_r = edge_rect[edge]
+                shapes.append(f'<rect x="{rx:g}" y="{ry:g}" width="{rw_r:g}" height="{rh_r:g}" fill="url(#{gid})" '
                               f'fill-opacity="{f.rim_opacity:g}"/>')
             if f.highlight_opacity and edge == "top":
-                shapes.append(f'<rect x="0" y="1" width="{EDGE}" height="1" fill="#fff" '
+                shapes.append(f'<rect x="0" y="{iy + rw:g}" width="{EDGE}" height="1.5" fill="#fff" '
                               f'fill-opacity="{f.highlight_opacity:g}"/>')
             self._tile(name(edge), w, ht, shapes)
 
@@ -239,43 +277,58 @@ class SvgDoc:
 
 # -- theme description -------------------------------------------------------
 
-def _variants(color_tokens: dict) -> dict:
-    """Glass strength per theme folder.
+def _variants(color_tokens: dict, theme: str) -> dict:
+    """Glass strength per theme folder, for the "Light" or "Dark" theme.
 
-    translucent/ is used when KWin blur is available (real glass);
-    the base folder when compositing works but blur does not (near opaque);
-    opaque/ without compositing (solid M3 surfaces, no rim)."""
+    Both translucent/ and the base folder carry glass opacity (matching Breeze)
+    so panels and popups stay glassy under both stock KWin Blur and custom glass
+    effects. opaque/ is reserved for compositing-off fallback (solid M3)."""
     g = color_tokens["glass"]
-    tint = (g["tintOpacityDark"] + g["tintOpacityLight"]) / 2
-    rim = (g["rimOpacityDark"] + g["rimOpacityLight"]) / 2
-    hl = (g["highlightOpacityDark"] + g["highlightOpacityLight"]) / 2
+    tint = g[f"tintOpacity{theme}"]
+    rim = g[f"rimOpacity{theme}"]
+    hl = g[f"highlightOpacity{theme}"]
+    light = theme == "Light"
+    # Light glass uses luminous white rather than gray #EEEEEE so colors glow cleanly through.
+    glass_fill = "#FFFFFF" if light else "ColorScheme-Background"
+    sheen = 0.42 if light else 0.12
+    shadow_scale = 0.65 if light else 1.0
     return {
-        "translucent": {"tint": tint, "rim": rim, "hl": hl},
-        "": {"tint": 0.94, "rim": rim, "hl": hl},
-        "opaque": {"tint": 1.0, "rim": 0.0, "hl": 0.0},
+        "translucent": {"tint": tint, "fill": glass_fill, "rim": rim, "hl": hl, "sheen": sheen, "shadow_scale": shadow_scale},
+        "": {"tint": tint, "fill": glass_fill, "rim": rim, "hl": hl, "sheen": sheen, "shadow_scale": shadow_scale},
+        "opaque": {"tint": 1.0, "fill": "ColorScheme-Background", "rim": 0.0, "hl": 0.0, "sheen": 0.0, "shadow_scale": shadow_scale},
     }
 
 
 def _files(shape: dict, v: dict) -> dict[str, list[Frame]]:
     s = shape["scale"]
-    glass = dict(tint_opacity=v["tint"], rim=v["rim"] > 0, rim_opacity=v["rim"],
-                 highlight_opacity=v["hl"])
-    panel_r = 22  # "full" for the default 44px island
+    sc = v["shadow_scale"]
+    glass = dict(tint=v["fill"], tint_opacity=v["tint"], rim=v["rim"] > 0, rim_opacity=v["rim"],
+                 highlight_opacity=v["hl"], inner_sheen_opacity=v["sheen"])
+    # Popups carry slightly higher tint than floating islands for crisp text legibility.
+    popup_glass = dict(glass, tint_opacity=min(1.0, v["tint"] + (0.14 if v["tint"] < 0.9 else 0.0)))
+    # Islands: the dock is 60px and the status island 48px (see lookandfeel.py). FrameSvg never
+    # shrinks corner tiles, so the radius must not exceed half of the smaller island: 24 makes
+    # the status island a full pill and the dock a clean capsule with generous breathing room.
+    panel_r = 24
+    panel_glass = dict(glass, rim_width=2.0, rim_opacity=min(1.0, v["rim"] + 0.08) if v["rim"] > 0 else 0.0)
+    dialog_glass = dict(popup_glass, rim_width=1.75)
     return {
         "widgets/panel-background": [
-            Frame(radius=panel_r, margins=(12, 4, 12, 4), mask=True, shadow=14, shadow_opacity=0.22, **glass),
+            Frame(radius=panel_r, margins=(16, 6, 16, 6), mask=True, shadow=16, shadow_opacity=round(0.24 * sc, 3), **panel_glass),
         ],
         "dialogs/background": [
-            Frame(radius=s["extraLarge"], margins=(12, 12, 12, 12), mask=True, shadow=24,
-                  shadow_opacity=0.26, **glass),
+            # 20dp radius with 16px margins keeps notification close buttons and headers
+            # comfortably inside the safe area without clipping against the corner arc.
+            Frame(radius=s["largeIncreased"], margins=(16, 16, 16, 16), mask=True, shadow=24,
+                  shadow_opacity=round(0.24 * sc, 3), **dialog_glass),
         ],
         "widgets/tooltip": [
             Frame(radius=s["medium"], margins=(10, 8, 10, 8), mask=True, shadow=12,
-                  shadow_opacity=0.22, **glass),
+                  shadow_opacity=round(0.20 * sc, 3), **popup_glass),
         ],
         "widgets/background": [
             Frame(radius=s["extraLarge"], margins=(16, 16, 16, 16), mask=True, shadow=16,
-                  shadow_opacity=0.18, **glass),
+                  shadow_opacity=round(0.18 * sc, 3), **popup_glass),
         ],
         "widgets/translucentbackground": [
             Frame(radius=s["extraLarge"], margins=(16, 16, 16, 16), mask=True, **glass),
@@ -284,63 +337,88 @@ def _files(shape: dict, v: dict) -> dict[str, list[Frame]]:
 
 
 def _state_files(shape: dict) -> dict[str, list[Frame]]:
-    """Item highlights: identical in every folder. M3 state layers are drawn
-    as low-opacity fills (tonal), selection uses the primary color as a tint."""
+    """Item highlights: identical in every folder. Active states use a clean
+    iridescent Gemini outline instead of muddy blue fills."""
     s = shape["scale"]
     r = s["medium"]
+    task_r = 14
     hover = dict(tint="ColorScheme-Text", tint_opacity=0.08)
     return {
         "widgets/viewitem": [
             Frame(prefix="normal", radius=r, tint=None, margins=(8, 6, 8, 6)),
             Frame(prefix="hover", radius=r, margins=(8, 6, 8, 6), **hover),
-            Frame(prefix="selected", radius=r, tint="ColorScheme-Highlight", tint_opacity=0.22,
-                  margins=(8, 6, 8, 6)),
-            Frame(prefix="selected+hover", radius=r, tint="ColorScheme-Highlight", tint_opacity=0.30,
-                  margins=(8, 6, 8, 6)),
+            Frame(prefix="selected", radius=r, tint="ColorScheme-Text", tint_opacity=0.10,
+                  inner_sheen_opacity=0.40, margins=(8, 6, 8, 6)),
+            Frame(prefix="selected+hover", radius=r, tint="ColorScheme-Text", tint_opacity=0.14,
+                  inner_sheen_opacity=0.50, margins=(8, 6, 8, 6)),
         ],
         "widgets/tasks": [
-            Frame(prefix="normal", radius=r, tint="ColorScheme-Text", tint_opacity=0.05, margins=(6, 6, 6, 6)),
-            Frame(prefix="hover", radius=r, tint="ColorScheme-Text", tint_opacity=0.10, margins=(6, 6, 6, 6)),
-            Frame(prefix="focus", radius=r, tint="ColorScheme-Highlight", tint_opacity=0.24, rim=True,
-                  rim_opacity=0.6, margins=(6, 6, 6, 6)),
-            Frame(prefix="attention", radius=r, tint="ColorScheme-NeutralText", tint_opacity=0.28,
+            # icontasks cells are ~12px wider than tall for icon spacing; horizontal inset
+            # of 10px vs 4px vertical turns the selector into a symmetrical square squircle.
+            Frame(prefix="normal", radius=task_r, inset=(10, 4), tint=None, margins=(6, 6, 6, 6)),
+            Frame(prefix="hover", radius=task_r, inset=(10, 4), tint="ColorScheme-Text", tint_opacity=0.06, margins=(6, 6, 6, 6)),
+            Frame(prefix="focus", radius=task_r, inset=(10, 4), tint="ColorScheme-Text", tint_opacity=0.11,
+                  inner_sheen_opacity=0.45, margins=(6, 6, 6, 6)),
+            Frame(prefix="attention", radius=task_r, inset=(10, 4), tint="ColorScheme-NeutralText", tint_opacity=0.18,
                   margins=(6, 6, 6, 6)),
-            Frame(prefix="minimized", radius=r, tint="ColorScheme-Text", tint_opacity=0.02,
+            Frame(prefix="minimized", radius=task_r, inset=(10, 4), tint=None, margins=(6, 6, 6, 6)),
+            Frame(prefix="progress", radius=task_r, inset=(10, 4), tint="ColorScheme-Highlight", tint_opacity=0.18,
                   margins=(6, 6, 6, 6)),
-            Frame(prefix="progress", radius=r, tint="ColorScheme-Highlight", tint_opacity=0.35,
-                  margins=(6, 6, 6, 6)),
+        ],
+        # Active panel applet & calendar Days/Months/Years tab indicator: crisp rainbow
+        # pill outline inset inside the panel capsule so it never touches the outer rim.
+        # inset=(4, 6) + radius=8 => ty=14 (2*14=28 <= tab height), zero overlap on tabs.
+        "widgets/tabbar": [
+            Frame(prefix=f"{side}-active-tab", radius=8, inset=(4, 6), tint=None,
+                  rim=True, rim_width=1.5, rim_opacity=0.82, margins=(8, 6, 8, 6))
+            for side in ("north", "south", "east", "west")
+        ],
+        # Notification timeout & Plasma progress meters: rounded 4dp M3 linear indicator.
+        "widgets/bar_meter_horizontal": [
+            Frame(prefix="bar-inactive", radius=2, tint="ColorScheme-Text", tint_opacity=0.12),
+            Frame(prefix="bar-active", radius=2, tint="ColorScheme-Highlight", tint_opacity=0.85),
         ],
         # Popup header/footer blend into the glass: no separate bar, no line.
         "widgets/plasmoidheading": [
-            Frame(prefix="header", radius=s["extraLarge"], tint=None, margins=(8, 8, 8, 8)),
-            Frame(prefix="footer", radius=s["extraLarge"], tint=None, margins=(8, 8, 8, 8)),
+            Frame(prefix="header", radius=s["largeIncreased"], tint=None, margins=(12, 8, 12, 8)),
+            Frame(prefix="footer", radius=s["largeIncreased"], tint=None, margins=(12, 8, 12, 8)),
         ],
     }
 
 
-METADATA = {
-    "KPlugin": {
-        "Authors": [{"Name": "Plasma M3 contributors"}],
-        "Category": "",
-        "Description": "Material Design 3 Expressive with Liquid Glass and Gemini colors",
-        "EnabledByDefault": True,
-        "Id": "plasma-m3",
-        "License": "GPL-3.0-or-later",
-        "Name": "Plasma M3",
-        "Version": "0.1.0",
-        "Website": "",
-    },
-    "X-Plasma-API": "5.0",
+THEMES = {
+    # id suffix, M3 scheme, ContrastEffect behind the glass (project decision, not M3)
+    "Light": {"scheme": "light", "contrast": 0.92, "intensity": 1.04, "saturation": 1.75},
+    "Dark": {"scheme": "dark", "contrast": 0.90, "intensity": 0.85, "saturation": 1.80},
 }
 
-PLASMARC = """\
+
+def _metadata(theme: str) -> dict:
+    return {
+        "KPlugin": {
+            "Authors": [{"Name": "Plasma M3 contributors"}],
+            "Category": "",
+            "Description": f"Material Design 3 Expressive with Liquid Glass and Gemini colors ({theme.lower()})",
+            "EnabledByDefault": True,
+            "Id": f"plasma-m3-{theme.lower()}",
+            "License": "GPL-3.0-or-later",
+            "Name": f"Plasma M3 {theme}",
+            "Version": "0.2.0",
+            "Website": "",
+        },
+        "X-Plasma-API": "5.0",
+    }
+
+
+def _plasmarc(t: dict) -> str:
+    return f"""\
 # Generated by tools/build.py. Do not edit by hand.
 # Glass vibrancy behind blurred surfaces (project decision, not M3).
 [ContrastEffect]
 enabled=true
-contrast=0.9
-intensity=1.0
-saturation=1.8
+contrast={t["contrast"]}
+intensity={t["intensity"]}
+saturation={t["saturation"]}
 
 # Keep the glass when a window is maximized; islands never touch windows.
 [AdaptiveTransparency]
@@ -348,28 +426,35 @@ enabled=false
 """
 
 
-def write_desktoptheme(schemes: dict, color_tokens: dict, shape_tokens: dict, out_dir: Path) -> list[Path]:
+def write_desktoptheme(schemes: dict, color_tokens: dict, shape_tokens: dict, out_root: Path) -> list[Path]:
+    """Write plasma-m3-light and plasma-m3-dark into out_root (plasma/desktoptheme)."""
     written: list[Path] = []
-    rim_colors = schemes["dark"]["gradient"]
-    preview_colors = schemes["dark"]
+    for theme, t in THEMES.items():
+        scheme = schemes[t["scheme"]]
+        out_dir = out_root / f"plasma-m3-{theme.lower()}"
 
-    def emit(rel: str, frames: list[Frame]) -> None:
-        doc = SvgDoc(gradient_colors=rim_colors, colors=preview_colors)
-        for frame in frames:
-            doc.add_frame(frame)
-        path = out_dir / f"{rel}.svg"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(doc.render())
-        written.append(path)
+        def emit(rel: str, frames: list[Frame]) -> None:
+            doc = SvgDoc(gradient_colors=scheme["gradient"], colors=scheme)
+            for frame in frames:
+                doc.add_frame(frame)
+            # Tell Plasma KSvg to stretch edge tiles instead of tiling them, so
+            # linear rim gradients blend smoothly from corner to corner.
+            doc._tile("hint-stretch-borders", 1, 1, [])
+            if rel.endswith("bar_meter_horizontal"):
+                doc._tile("hint-bar-size", 4, 4, [])
+            path = out_dir / f"{rel}.svg"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(doc.render())
+            written.append(path)
 
-    for folder, strength in _variants(color_tokens).items():
-        for rel, frames in _files(shape_tokens, strength).items():
-            emit(f"{folder}/{rel}" if folder else rel, frames)
-    for rel, frames in _state_files(shape_tokens).items():
-        emit(rel, frames)
+        for folder, strength in _variants(color_tokens, theme).items():
+            for rel, frames in _files(shape_tokens, strength).items():
+                emit(f"{folder}/{rel}" if folder else rel, frames)
+        for rel, frames in _state_files(shape_tokens).items():
+            emit(rel, frames)
 
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "metadata.json").write_text(json.dumps(METADATA, indent=4) + "\n")
-    (out_dir / "plasmarc").write_text(PLASMARC)
-    written += [out_dir / "metadata.json", out_dir / "plasmarc"]
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "metadata.json").write_text(json.dumps(_metadata(theme), indent=4) + "\n")
+        (out_dir / "plasmarc").write_text(_plasmarc(t))
+        written += [out_dir / "metadata.json", out_dir / "plasmarc"]
     return written

@@ -156,7 +156,25 @@ Item {
 
     // ---- Theme and commands --------------------------------------------------
 
-    function setDarkTheme(dark) { run("plasma-apply-colorscheme " + (dark ? "PlasmaM3Dark" : "PlasmaM3Light")); }
+    function setDarkTheme(dark) {
+        const variant = dark ? "dark" : "light";
+        const lnf = "plasmam3." + variant + ".desktop";
+        const scheme = dark ? "PlasmaM3Dark" : "PlasmaM3Light";
+        const theme = "plasma-m3-" + variant;
+        run(
+            "export QT_PLUGIN_PATH=\"$HOME/.local/lib/x86_64-linux-gnu/plugins:$HOME/.local/lib64/plugins:$HOME/.local/lib/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}\"; " +
+            "conf=\"${XDG_CONFIG_HOME:-$HOME/.config}\"; " +
+            "for v in gtk-3.0 gtk-4.0; do " +
+            "  f=\"$conf/$v/plasma-m3-" + variant + ".css\"; " +
+            "  [ -f \"$f\" ] && cp -f \"$f\" \"$conf/$v/plasma-m3.css\"; " +
+            "done; " +
+            "if command -v plasma-apply-lookandfeel >/dev/null && plasma-apply-lookandfeel -l | grep -qxF '" + lnf + "'; then " +
+            "  plasma-apply-lookandfeel --apply " + lnf + "; " +
+            "else " +
+            "  plasma-apply-colorscheme " + scheme + " && plasma-apply-desktoptheme " + theme + "; " +
+            "fi"
+        );
+    }
     function openSettings() { run("systemsettings"); }
     function openLogout() { run("qdbus6 org.kde.LogoutPrompt /LogoutPrompt promptAll"); }
 

@@ -16,20 +16,8 @@ Item {
     required property Backends backends
     property bool open: false
 
-    // Dialog frame margin from the Plasma style (dialogs/background hint margins).
-    readonly property int frameMargin: 12
-
     implicitWidth: 400
     implicitHeight: column.implicitHeight + 32
-
-    // Animated Gemini rim laid exactly over the static rim of the popup frame.
-    M3.GeminiRim {
-        anchors.fill: parent
-        anchors.margins: -panel.frameMargin
-        tokens: panel.tokens
-        radius: panel.tokens.shape.extraLarge
-        active: panel.open
-    }
 
     ColumnLayout {
         id: column
@@ -98,7 +86,7 @@ Item {
                 visible: index === 0
                 tokens: panel.tokens
                 icon: "brightness_medium"
-                accent: "warning"
+                accent: "primary"
                 value: maxBrightness > 0 ? brightness / maxBrightness : 0
                 Layout.fillWidth: true
                 onMoved: v => panel.backends.setBrightness(displayName, Math.max(1, Math.round(v * maxBrightness)))

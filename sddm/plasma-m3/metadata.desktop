@@ -1,0 +1,14 @@
+[SddmGreeterTheme]
+Name=Plasma M3
+Description=Material Design 3 Expressive login screen with Liquid Glass and Gemini accents
+Author=Plasma M3
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=0.1
+Screenshot=
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=translations
+Theme-Id=plasma-m3
+Theme-API=2.0
+QtVersion=6
