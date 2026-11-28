@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Plasma M3 contributors" }],
+        "Category": "Application Launchers",
+        "Description": "Material Design 3 Expressive application launcher with search",
+        "EnabledByDefault": true,
+        "Icon": "start-here-kde-symbolic",
+        "Id": "plasmam3.launcher",
+        "License": "GPL-3.0-or-later",
+        "Name": "Launcher (Plasma M3)",
+        "Version": "0.1.0",
+        "Website": ""
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.launchermenu"]
+}

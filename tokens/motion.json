@@ -1,0 +1,27 @@
+{
+  "$comment": "M3 Expressive motion scheme. Springs are the source of truth (Compose values). QML has no M3-compatible spring, so components use the M3-sanctioned cubic-bezier + duration fallback below.",
+
+  "springs": {
+    "fastSpatial":    { "damping": 0.6, "stiffness": 800 },
+    "defaultSpatial": { "damping": 0.8, "stiffness": 380 },
+    "slowSpatial":    { "damping": 0.8, "stiffness": 200 },
+    "fastEffects":    { "damping": 1.0, "stiffness": 3800 },
+    "defaultEffects": { "damping": 1.0, "stiffness": 1600 },
+    "slowEffects":    { "damping": 1.0, "stiffness": 800 }
+  },
+
+  "bezier": {
+    "fastSpatial":    { "curve": [0.42, 1.67, 0.21, 0.90], "duration": 350 },
+    "defaultSpatial": { "curve": [0.38, 1.21, 0.22, 1.00], "duration": 500 },
+    "slowSpatial":    { "curve": [0.39, 1.29, 0.35, 0.98], "duration": 650 },
+    "fastEffects":    { "curve": [0.31, 0.94, 0.34, 1.00], "duration": 150 },
+    "defaultEffects": { "curve": [0.34, 0.80, 0.34, 1.00], "duration": 200 },
+    "slowEffects":    { "curve": [0.34, 0.88, 0.34, 1.00], "duration": 300 }
+  },
+
+  "$comment_gradient": "Project decision (not M3): Gemini gradient drift. Idle loop period and how fast it follows the cursor.",
+  "gradient": {
+    "idlePeriodMs": 24000,
+    "activePeriodMs": 6000
+  }
+}

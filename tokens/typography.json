@@ -1,0 +1,40 @@
+{
+  "$comment": "M3 type scale. size/line height in sp (1sp = 1 logical px at 100% font scaling), tracking in sp. Brand = Google Sans, plain = Google Sans (single family in this project).",
+
+  "families": {
+    "brand": "Google Sans",
+    "plain": "Google Sans",
+    "mono": "Google Sans Code",
+    "icons": "Material Symbols Rounded"
+  },
+
+  "weights": { "regular": 400, "medium": 500, "bold": 700 },
+
+  "scale": {
+    "displayLarge":   { "size": 57, "line": 64, "tracking": -0.2, "weight": "regular" },
+    "displayMedium":  { "size": 45, "line": 52, "tracking": 0,    "weight": "regular" },
+    "displaySmall":   { "size": 36, "line": 44, "tracking": 0,    "weight": "regular" },
+    "headlineLarge":  { "size": 32, "line": 40, "tracking": 0,    "weight": "regular" },
+    "headlineMedium": { "size": 28, "line": 36, "tracking": 0,    "weight": "regular" },
+    "headlineSmall":  { "size": 24, "line": 32, "tracking": 0,    "weight": "regular" },
+    "titleLarge":     { "size": 22, "line": 28, "tracking": 0,    "weight": "regular" },
+    "titleMedium":    { "size": 16, "line": 24, "tracking": 0.2,  "weight": "medium" },
+    "titleSmall":     { "size": 14, "line": 20, "tracking": 0.1,  "weight": "medium" },
+    "bodyLarge":      { "size": 16, "line": 24, "tracking": 0.5,  "weight": "regular" },
+    "bodyMedium":     { "size": 14, "line": 20, "tracking": 0.2,  "weight": "regular" },
+    "bodySmall":      { "size": 12, "line": 16, "tracking": 0.4,  "weight": "regular" },
+    "labelLarge":     { "size": 14, "line": 20, "tracking": 0.1,  "weight": "medium" },
+    "labelMedium":    { "size": 12, "line": 16, "tracking": 0.5,  "weight": "medium" },
+    "labelSmall":     { "size": 11, "line": 16, "tracking": 0.5,  "weight": "medium" }
+  },
+
+  "$comment_kde": "Default KDE desktop fonts (point sizes).",
+  "kde": {
+    "general": ["Google Sans", 10],
+    "fixed": ["Google Sans Code", 10],
+    "small": ["Google Sans", 8],
+    "toolbar": ["Google Sans", 10],
+    "menu": ["Google Sans", 10],
+    "windowTitle": ["Google Sans", 10]
+  }
+}

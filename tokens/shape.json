@@ -1,0 +1,32 @@
+{
+  "$comment": "M3 Expressive corner radius scale (dp; 1dp = 1 logical px in Plasma) and the project's component assignments.",
+
+  "scale": {
+    "none": 0,
+    "extraSmall": 4,
+    "small": 8,
+    "medium": 12,
+    "large": 16,
+    "largeIncreased": 20,
+    "extraLarge": 28,
+    "extraLargeIncreased": 32,
+    "extraExtraLarge": 48,
+    "full": -1
+  },
+
+  "$comment_components": "Project decision, mapped onto the M3 scale. 'full' means height / 2.",
+  "components": {
+    "island": "full",
+    "button": "full",
+    "searchField": "full",
+    "dialog": "extraLarge",
+    "quickSettings": "extraLargeIncreased",
+    "launcher": "extraLargeIncreased",
+    "tile": "largeIncreased",
+    "notification": "large",
+    "card": "large",
+    "tooltip": "medium",
+    "window": "medium",
+    "menu": "small"
+  }
+}

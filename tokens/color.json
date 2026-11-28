@@ -1,0 +1,46 @@
+{
+  "$comment": "Plasma M3 color tokens. Seeds are turned into M3 tonal palettes (HCT) by tools/build.py. Edit this file, then run `tools/build.py`.",
+
+  "seeds": {
+    "blue":   "#4285F4",
+    "red":    "#EA4335",
+    "yellow": "#FBBC04",
+    "green":  "#34A853"
+  },
+
+  "$comment_accents": "Which seed drives each M3 accent group. Project decision (not M3): accents are split across the Google colors instead of one seed.",
+  "accents": {
+    "primary":   { "seed": "blue" },
+    "secondary": { "seed": "blue", "chroma": 16 },
+    "tertiary":  { "seed": "red" }
+  },
+
+  "$comment_neutral": "Neutral base without a tint of any single color. chroma 0 = pure gray tones.",
+  "neutral":        { "seed": "blue", "chroma": 0 },
+  "neutralVariant": { "seed": "blue", "chroma": 0 },
+
+  "error": { "hue": 25, "chroma": 84 },
+
+  "$comment_custom": "Extra (custom) color groups, M3 custom color roles: color / onColor / colorContainer / onColorContainer.",
+  "custom": {
+    "warning": { "seed": "yellow" },
+    "success": { "seed": "green" }
+  },
+
+  "$comment_gradient": "Gemini-style iridescent gradient stops for glass rims, focus rings and active indicators. Tone per theme keeps them vivid on dark and readable on light.",
+  "gradient": {
+    "stops": ["blue", "red", "yellow", "green"],
+    "toneDark": 70,
+    "toneLight": 55
+  },
+
+  "$comment_glass": "Project decision (not M3): opacity of the tonal glass tint (layer 3) per theme.",
+  "glass": {
+    "tintOpacityDark": 0.62,
+    "tintOpacityLight": 0.68,
+    "highlightOpacityDark": 0.22,
+    "highlightOpacityLight": 0.55,
+    "rimOpacityDark": 0.55,
+    "rimOpacityLight": 0.45
+  }
+}

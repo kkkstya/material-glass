@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Plasma M3 contributors"
+            }
+        ],
+        "Category": "",
+        "Description": "Material Design 3 Expressive with Liquid Glass and Gemini colors (light)",
+        "Id": "plasmam3.light.desktop",
+        "License": "GPL-3.0-or-later",
+        "Name": "Plasma M3 Light",
+        "Version": "0.1.0",
+        "Website": ""
+    },
+    "Keywords": "Desktop;Workspace;Appearance;Look and Feel;Material;M3;",
+    "X-Plasma-APIVersion": "2"
+}
