@@ -25,15 +25,17 @@ FONT = Path.home() / ".local/share/fonts/plasma-m3/MaterialSymbolsRounded[FILL,G
 
 # Every symbol referenced by QML in plasma/, sddm/ and style/qqc2 (keep sorted).
 NAMES = sorted({
-    "apps", "arrow_back", "arrow_forward", "balance", "battery_0_bar", "battery_1_bar",
+    "ac_unit", "apps", "arrow_back", "arrow_forward", "balance", "battery_0_bar", "battery_1_bar",
     "battery_2_bar", "battery_3_bar", "battery_4_bar", "battery_5_bar", "battery_6_bar",
     "battery_charging_full", "battery_full", "bedtime", "bluetooth", "bluetooth_connected",
-    "bolt", "brightness_medium", "check", "chevron_right", "close", "dark_mode",
-    "desktop_windows", "do_not_disturb_on", "energy_savings_leaf", "expand_less",
-    "expand_more", "keyboard", "light_mode", "lock", "logout", "mode_off_on", "music_note",
-    "nightlight", "pause", "person", "play_arrow", "power_settings_new", "restart_alt",
-    "search", "settings", "skip_next", "skip_previous", "switch_account", "system_update",
-    "volume_down", "volume_mute", "volume_off", "volume_up", "wifi", "wifi_off",
+    "bolt", "brightness_medium", "calendar_month", "check", "chevron_left", "chevron_right",
+    "close", "cloud", "dark_mode", "desktop_windows", "developer_board", "do_not_disturb_on",
+    "energy_savings_leaf", "expand_less", "expand_more", "foggy", "keyboard", "light_mode",
+    "location_on", "lock", "logout", "memory", "memory_alt", "mode_off_on", "music_note",
+    "nightlight", "partly_cloudy_day", "pause", "person", "play_arrow", "power_settings_new",
+    "rainy", "refresh", "restart_alt", "schedule", "search", "settings", "skip_next",
+    "skip_previous", "switch_account", "system_update", "thunderstorm", "today", "volume_down",
+    "volume_mute", "volume_off", "volume_up", "wb_sunny", "wifi", "wifi_off",
 })
 
 

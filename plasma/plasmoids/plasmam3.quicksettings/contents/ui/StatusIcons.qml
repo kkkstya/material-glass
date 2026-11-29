@@ -15,7 +15,7 @@ MouseArea {
     readonly property color iconColor: tokens.color.onSurface
 
     hoverEnabled: true
-    implicitWidth: row.implicitWidth + 16
+    implicitWidth: row.implicitWidth + 8
     implicitHeight: 32
     Layout.minimumWidth: implicitWidth
     Layout.preferredWidth: implicitWidth
@@ -31,7 +31,7 @@ MouseArea {
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: 6
+        spacing: 7
 
         M3.Symbol {
             tokens: status.tokens
@@ -79,7 +79,7 @@ MouseArea {
             text: status.backends.batteryPercent + "%"
             color: status.iconColor
             font.family: status.tokens.type.plain
-            font.pixelSize: status.tokens.type.labelLarge.size
+            font.pixelSize: 13
             font.weight: Font.Medium
         }
     }

@@ -29,6 +29,7 @@ PlasmoidItem {
         tokens: m3
         backends: serviceBackends
         open: root.expanded
+        currentLayout: Plasmoid.location === PlasmaCore.Types.BottomEdge ? "shelf" : "islands"
         Layout.minimumWidth: implicitWidth
         Layout.preferredWidth: implicitWidth
         Layout.minimumHeight: implicitHeight

@@ -317,9 +317,9 @@ def _files(shape: dict, v: dict) -> dict[str, list[Frame]]:
             Frame(radius=panel_r, margins=(16, 6, 16, 6), mask=True, shadow=16, shadow_opacity=round(0.24 * sc, 3), **panel_glass),
         ],
         "dialogs/background": [
-            # 20dp radius with 16px margins keeps notification close buttons and headers
-            # comfortably inside the safe area without clipping against the corner arc.
-            Frame(radius=s["largeIncreased"], margins=(16, 16, 16, 16), mask=True, shadow=24,
+            # 16dp (M3 Large) with 16px margins ensures notification close buttons sit
+            # comfortably inside the rounded top-right corner without overhanging.
+            Frame(radius=s["large"], margins=(16, 16, 16, 16), mask=True, shadow=24,
                   shadow_opacity=round(0.24 * sc, 3), **dialog_glass),
         ],
         "widgets/tooltip": [
@@ -366,22 +366,34 @@ def _state_files(shape: dict) -> dict[str, list[Frame]]:
                   margins=(6, 6, 6, 6)),
         ],
         # Active panel applet & calendar Days/Months/Years tab indicator: crisp rainbow
-        # pill outline inset inside the panel capsule so it never touches the outer rim.
-        # inset=(4, 6) + radius=8 => ty=14 (2*14=28 <= tab height), zero overlap on tabs.
+        # pill outline inset inside the top panel capsule so it never touches the outer rim.
+        # south-active-tab is kept transparent so opening the circular launcher on the bottom
+        # dock never draws a rectangular frame behind the circle.
         "widgets/tabbar": [
             Frame(prefix=f"{side}-active-tab", radius=8, inset=(4, 6), tint=None,
-                  rim=True, rim_width=1.5, rim_opacity=0.82, margins=(8, 6, 8, 6))
+                  rim=(side != "south"), rim_width=1.5, rim_opacity=0.82, margins=(8, 6, 8, 6))
             for side in ("north", "south", "east", "west")
         ],
-        # Notification timeout & Plasma progress meters: rounded 4dp M3 linear indicator.
+        # Notification timeout & Plasma progress meters: rounded 4dp M3 linear indicator,
+        # inset 14px horizontally so it never steps onto the notification's rounded rim.
         "widgets/bar_meter_horizontal": [
-            Frame(prefix="bar-inactive", radius=2, tint="ColorScheme-Text", tint_opacity=0.12),
-            Frame(prefix="bar-active", radius=2, tint="ColorScheme-Highlight", tint_opacity=0.85),
+            Frame(prefix="bar-inactive", radius=2, inset=(14, 0), tint="ColorScheme-Text", tint_opacity=0.14),
+            Frame(prefix="bar-active", radius=2, inset=(14, 0), tint="ColorScheme-Highlight", tint_opacity=0.85),
+        ],
+        # Plasma buttons & notification close toolbutton: soft M3 tonal state layer
+        # with 4px inset so corner close buttons never poke outside rounded dialogs.
+        "widgets/button": [
+            Frame(prefix="normal", radius=10, inset=2, tint="ColorScheme-Text", tint_opacity=0.06, margins=(8, 6, 8, 6)),
+            Frame(prefix="hover", radius=10, inset=2, tint="ColorScheme-Text", tint_opacity=0.12, margins=(8, 6, 8, 6)),
+            Frame(prefix="pressed", radius=10, inset=2, tint="ColorScheme-Text", tint_opacity=0.18, margins=(8, 6, 8, 6)),
+            Frame(prefix="focus", radius=10, inset=2, tint="ColorScheme-Highlight", tint_opacity=0.14, margins=(8, 6, 8, 6)),
+            Frame(prefix="toolbutton-hover", radius=10, inset=4, tint="ColorScheme-Text", tint_opacity=0.11, margins=(6, 6, 6, 6)),
+            Frame(prefix="toolbutton-pressed", radius=10, inset=4, tint="ColorScheme-Text", tint_opacity=0.18, margins=(6, 6, 6, 6)),
         ],
         # Popup header/footer blend into the glass: no separate bar, no line.
         "widgets/plasmoidheading": [
-            Frame(prefix="header", radius=s["largeIncreased"], tint=None, margins=(12, 8, 12, 8)),
-            Frame(prefix="footer", radius=s["largeIncreased"], tint=None, margins=(12, 8, 12, 8)),
+            Frame(prefix="header", radius=s["large"], tint=None, margins=(14, 10, 14, 10)),
+            Frame(prefix="footer", radius=s["large"], tint=None, margins=(14, 10, 14, 10)),
         ],
     }
 

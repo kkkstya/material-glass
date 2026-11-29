@@ -63,8 +63,8 @@ def build_colors(r: dict, dark: bool, name: str, scheme_id: str) -> str:
         "Colors:Header": _color_set(r, r["surfaceContainer"], r["surfaceContainerHigh"], on, on_var),
         "Colors:Header][Inactive": _color_set(r, r["surfaceContainer"], r["surface"], on, on_var),
         "Colors:Button": _color_set(r, r["surfaceContainerHighest"], r["secondaryContainer"], on, on_var),
-        "Colors:Selection": _color_set(r, r["primary"], r["primaryContainer"], r["onPrimary"],
-                                       r["onPrimary"], on_accent=True),
+        "Colors:Selection": _color_set(r, r["secondaryContainer"], r["primaryContainer"],
+                                       r["onSecondaryContainer"], r["onSecondaryContainer"], on_accent=True),
         "Colors:Tooltip": _color_set(r, r["surfaceContainerHigh"], r["surfaceContainerHighest"], on, on_var),
         "Colors:Complementary": _color_set(r, compl_bg, compl_alt, compl_fg, compl_fg2),
     }

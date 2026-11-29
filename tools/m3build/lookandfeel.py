@@ -29,7 +29,7 @@ LAYOUT_JS = """\
 // shrinks corner tiles, so an island must be at least 48px high.
 
 const DOCK_HEIGHT = 60;
-const STATUS_HEIGHT = 52;
+const STATUS_HEIGHT = 54;
 
 // Stock tray applets whose job the quick settings island already does. They stay
 // loaded (media keys, OSDs) but move into the tray's overflow popup.
@@ -72,18 +72,31 @@ status.alignment = "center";
 status.hiding = "dodgewindows";
 const systray = status.addWidget("org.kde.plasma.systemtray");
 // Hide duplicate tray applets directly on the tray (Plasma 6.6) and on the inner
-// containment if exposed on older layouts.
+// containment if exposed on older layouts. Keep scaleIconsToFit=false so every
+// tray icon stays a uniform 22px matching Quick Settings.
 systray.currentConfigGroup = ["General"];
 systray.writeConfig("hiddenItems", HIDDEN_TRAY_ITEMS);
+systray.writeConfig("iconSpacing", 2);
+systray.writeConfig("scaleIconsToFit", false);
 const systrayContainment = desktopById(Number(systray.readConfig("SystrayContainmentId", 0)));
 if (systrayContainment) {
     systrayContainment.currentConfigGroup = ["General"];
     systrayContainment.writeConfig("hiddenItems", HIDDEN_TRAY_ITEMS);
+    systrayContainment.writeConfig("iconSpacing", 2);
+    systrayContainment.writeConfig("scaleIconsToFit", false);
 }
+status.addWidget("plasmam3.divider");
 status.addWidget("plasmam3.quicksettings");
+status.addWidget("plasmam3.divider");
 const clock = status.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
-clock.writeConfig("showDate", false); // the date lives in quick settings
+clock.writeConfig("autoFontAndSize", false);
+clock.writeConfig("fontFamily", "Google Sans");
+clock.writeConfig("fontSize", 10);
+clock.writeConfig("boldText", false);
+clock.writeConfig("showDate", true);
+clock.writeConfig("dateFormat", "custom");
+clock.writeConfig("customDateFormat", "d MMM");
 """
 
 DEFAULTS = """\

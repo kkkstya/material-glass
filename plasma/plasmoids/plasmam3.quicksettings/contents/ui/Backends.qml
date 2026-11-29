@@ -177,6 +177,11 @@ Item {
     }
     function openSettings() { run("systemsettings"); }
     function openLogout() { run("qdbus6 org.kde.LogoutPrompt /LogoutPrompt promptAll"); }
+    function setPanelLayout(mode) {
+        if (mode !== "islands" && mode !== "shelf")
+            return;
+        run("\"${XDG_DATA_HOME:-$HOME/.local/share}/plasma-m3/switch-layout.sh\" " + mode);
+    }
 
     P5Support.DataSource {
         id: executable

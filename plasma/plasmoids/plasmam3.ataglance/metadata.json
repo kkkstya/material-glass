@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Plasma M3 contributors" }],
+        "Category": "Weather",
+        "Description": "Pixel-style At a Glance widget with date, live Open-Meteo weather, and battery/media status",
+        "EnabledByDefault": true,
+        "Icon": "weather-few-clouds",
+        "Id": "plasmam3.ataglance",
+        "License": "GPL-3.0-or-later",
+        "Name": "Plasma M3: At a Glance",
+        "Version": "0.1.0",
+        "Website": ""
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

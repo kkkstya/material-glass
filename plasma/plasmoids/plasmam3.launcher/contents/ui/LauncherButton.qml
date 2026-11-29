@@ -4,6 +4,7 @@
 // it from the task icons.
 
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Shapes
 import org.kde.kirigami as Kirigami
 import "m3" as M3
@@ -17,8 +18,10 @@ Item {
 
     readonly property real diameter: Math.max(28, Math.min(height - 8, 40))
 
-    implicitWidth: diameter + 18
+    implicitWidth: diameter + 16
     implicitHeight: 44
+    Layout.minimumWidth: implicitWidth
+    Layout.preferredWidth: implicitWidth
 
     MouseArea {
         id: button
@@ -85,12 +88,12 @@ Item {
         }
     }
 
-    // Subtle vertical divider separating the launcher from pinned/running apps.
+    // Subtle vertical divider centered in the gap between launcher and apps.
     Rectangle {
         width: 1
         height: Math.round(root.diameter * 0.58)
         radius: 0.5
-        x: root.width - 5
+        x: root.diameter + 11
         anchors.verticalCenter: parent.verticalCenter
         color: root.tokens.color.onSurface
         opacity: 0.16

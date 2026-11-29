@@ -15,6 +15,7 @@ Item {
     required property M3.Tokens tokens
     required property Backends backends
     property bool open: false
+    property string currentLayout: "islands"
 
     implicitWidth: 400
     implicitHeight: column.implicitHeight + 32
@@ -254,6 +255,71 @@ Item {
                     tokens: panel.tokens
                     icon: "skip_next"
                     onClicked: panel.backends.mediaNext()
+                }
+            }
+        }
+
+        // ---- Panel Layout Segmented Switcher (Islands / Shelf) ---------------
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 40
+            radius: 20
+            color: panel.tokens.color.surfaceContainerHigh
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.margins: 4
+                spacing: 4
+
+                Repeater {
+                    model: [
+                        { id: "islands", label: i18n("Islands"), icon: "desktop_windows" },
+                        { id: "shelf", label: i18n("Shelf"), icon: "apps" }
+                    ]
+                    delegate: Rectangle {
+                        required property var modelData
+                        readonly property bool active: panel.currentLayout === modelData.id
+
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        radius: 16
+                        color: active ? panel.tokens.color.secondaryContainer : "transparent"
+
+                        Behavior on color {
+                            ColorAnimation { duration: panel.tokens.motion.fastEffects.duration }
+                        }
+
+                        RowLayout {
+                            anchors.centerIn: parent
+                            spacing: 6
+
+                            M3.Symbol {
+                                tokens: panel.tokens
+                                name: modelData.icon
+                                size: 16
+                                filled: active
+                                color: active ? panel.tokens.color.onSecondaryContainer
+                                              : panel.tokens.color.onSurfaceVariant
+                            }
+                            Text {
+                                text: modelData.label
+                                color: active ? panel.tokens.color.onSecondaryContainer
+                                              : panel.tokens.color.onSurfaceVariant
+                                font.family: panel.tokens.type.plain
+                                font.pixelSize: panel.tokens.type.labelLarge.size
+                                font.weight: active ? Font.DemiBold : Font.Medium
+                            }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (!active)
+                                    panel.backends.setPanelLayout(modelData.id);
+                            }
+                        }
+                    }
                 }
             }
         }

@@ -21,6 +21,9 @@
 #                                    apply it AND replace your panels with the
 #                                    two Plasma M3 islands (your current panel
 #                                    layout is lost)
+#   ./install.sh --switch-layout islands|shelf
+#                                    switch panel layout live without resetting
+#                                    your desktop widgets
 #   ./install.sh --sddm              print the (sudo) steps for the login screen
 #   ./install.sh --uninstall         remove everything this script installed
 set -euo pipefail
@@ -29,11 +32,20 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 STAGE="$ROOT/build/stage"
 ENV_DIR="$HOME/.config/plasma-workspace/env"
-PLASMOIDS=(plasmam3.launcher plasmam3.quicksettings)
+PLASMOIDS=(
+  plasmam3.launcher
+  plasmam3.quicksettings
+  plasmam3.divider
+  plasmam3.clock
+  plasmam3.media
+  plasmam3.ataglance
+  plasmam3.sysmonitor
+  plasmam3.calendar
+)
 STYLES=(plasma-m3-light plasma-m3-dark)
 LNF=(plasmam3.dark.desktop plasmam3.light.desktop)
 
-fonts=0 apply="" layout=0 uninstall=0 gtk="" qqc2=0 native=0 glass=0 blur=0 sddm=0
+fonts=0 apply="" layout=0 switch_layout="" uninstall=0 gtk="" qqc2=0 native=0 glass=0 blur=0 sddm=0
 need_value() {
   if [[ $# -lt 2 || ( "$2" != dark && "$2" != light ) ]]; then
     echo "$1 expects 'dark' or 'light'" >&2
@@ -46,6 +58,9 @@ while [[ $# -gt 0 ]]; do
     --apply) need_value "$@"; apply="$2"; shift ;;
     --gtk) need_value "$@"; gtk="$2"; shift ;;
     --layout) layout=1 ;;
+    --switch-layout)
+      if [[ $# -lt 2 ]]; then echo "--switch-layout expects islands|shelf" >&2; exit 2; fi
+      switch_layout="$2"; shift ;;
     --qqc2) qqc2=1 ;;
     --native) native=1 ;;
     --glass) glass=1 ;;
@@ -119,6 +134,9 @@ for id in "${LNF[@]}"; do
   rm -rf "$DATA/plasma/look-and-feel/$id"
   cp -r "$ROOT/plasma/look-and-feel/$id" "$DATA/plasma/look-and-feel/"
 done
+
+mkdir -p "$DATA/plasma-m3"
+install -m 755 "$ROOT/tools/switch-layout.sh" "$DATA/plasma-m3/switch-layout.sh"
 
 set_kde_fonts() {
   kwriteconfig6 --file kdeglobals --group General --key font "Google Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
@@ -257,6 +275,11 @@ Login screen (SDDM) - run these yourself, they need root:
   sudo cp ~/.local/share/fonts/plasma-m3/*.ttf /usr/local/share/fonts/plasma-m3/
   sudo fc-cache -f
 EOF
+fi
+
+if [[ -n "$switch_layout" ]]; then
+  echo "Panel layout ($switch_layout)"
+  "$ROOT/tools/switch-layout.sh" "$switch_layout"
 fi
 
 echo "Done. If a plasmoid does not update, restart Plasma: systemctl --user restart plasma-plasmashell"
