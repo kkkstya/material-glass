@@ -51,6 +51,15 @@ Shape {
     }
 
     ShapePath {
+        id: rimPath
+        readonly property real ow: Math.max(0, rim.width)
+        readonly property real oh: Math.max(0, rim.height)
+        readonly property real orad: Math.max(0, Math.min(rim.radius, ow / 2, oh / 2))
+        readonly property real t: rim.thickness
+        readonly property real iw: Math.max(0, rim.width - 2 * t)
+        readonly property real ih: Math.max(0, rim.height - 2 * t)
+        readonly property real irad: Math.max(0, Math.min(rim.radius - t, iw / 2, ih / 2))
+
         strokeColor: "transparent"
         fillRule: ShapePath.OddEvenFill
         fillGradient: ConicalGradient {
@@ -64,19 +73,26 @@ Shape {
             GradientStop { position: 1.00; color: rim.stops[0] }
         }
 
-        PathRectangle {
-            x: 0
-            y: 0
-            width: rim.width
-            height: rim.height
-            radius: rim.radius
-        }
-        PathRectangle {
-            x: rim.thickness
-            y: rim.thickness
-            width: rim.width - 2 * rim.thickness
-            height: rim.height - 2 * rim.thickness
-            radius: Math.max(0, rim.radius - rim.thickness)
-        }
+        // Outer rounded rectangle (Qt 6.0+ compatible, avoids Qt 6.8-only PathRectangle).
+        startX: orad; startY: 0
+        PathLine { x: rimPath.ow - rimPath.orad; y: 0 }
+        PathArc { x: rimPath.ow; y: rimPath.orad; radiusX: rimPath.orad; radiusY: rimPath.orad }
+        PathLine { x: rimPath.ow; y: rimPath.oh - rimPath.orad }
+        PathArc { x: rimPath.ow - rimPath.orad; y: rimPath.oh; radiusX: rimPath.orad; radiusY: rimPath.orad }
+        PathLine { x: rimPath.orad; y: rimPath.oh }
+        PathArc { x: 0; y: rimPath.oh - rimPath.orad; radiusX: rimPath.orad; radiusY: rimPath.orad }
+        PathLine { x: 0; y: rimPath.orad }
+        PathArc { x: rimPath.orad; y: 0; radiusX: rimPath.orad; radiusY: rimPath.orad }
+
+        // Inner rounded rectangle cutout (inset by thickness).
+        PathMove { x: rimPath.t + rimPath.irad; y: rimPath.t }
+        PathLine { x: rimPath.t + rimPath.iw - rimPath.irad; y: rimPath.t }
+        PathArc { x: rimPath.t + rimPath.iw; y: rimPath.t + rimPath.irad; radiusX: rimPath.irad; radiusY: rimPath.irad }
+        PathLine { x: rimPath.t + rimPath.iw; y: rimPath.t + rimPath.ih - rimPath.irad }
+        PathArc { x: rimPath.t + rimPath.iw - rimPath.irad; y: rimPath.t + rimPath.ih; radiusX: rimPath.irad; radiusY: rimPath.irad }
+        PathLine { x: rimPath.t + rimPath.irad; y: rimPath.t + rimPath.ih }
+        PathArc { x: rimPath.t; y: rimPath.t + rimPath.ih - rimPath.irad; radiusX: rimPath.irad; radiusY: rimPath.irad }
+        PathLine { x: rimPath.t; y: rimPath.t + rimPath.irad }
+        PathArc { x: rimPath.t + rimPath.irad; y: rimPath.t; radiusX: rimPath.irad; radiusY: rimPath.irad }
     }
 }

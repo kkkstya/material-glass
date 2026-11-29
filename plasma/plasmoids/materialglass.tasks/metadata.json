@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Material Glass contributors" }],
+        "Category": "Online Services",
+        "Description": "Google Tasks in a Material Glass card (the Google site itself, no API key)",
+        "EnabledByDefault": true,
+        "Icon": "view-task",
+        "Id": "materialglass.tasks",
+        "License": "GPL-3.0-or-later",
+        "Name": "Material Glass: Tasks",
+        "Version": "0.1.0",
+        "Website": ""
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

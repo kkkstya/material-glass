@@ -38,6 +38,14 @@ Item {
         opacity: glass.tokens.glass.highlightOpacity
 
         ShapePath {
+            id: highlightPath
+            readonly property real ow: Math.max(0, glass.width - 2)
+            readonly property real oh: Math.max(0, glass.height - 2)
+            readonly property real orad: Math.max(0, Math.min(glass.radius - 1, ow / 2, oh / 2))
+            readonly property real iw: Math.max(0, glass.width - 4)
+            readonly property real ih: Math.max(0, glass.height - 4)
+            readonly property real irad: Math.max(0, Math.min(glass.radius - 2, iw / 2, ih / 2))
+
             strokeColor: "transparent"
             fillRule: ShapePath.OddEvenFill
             fillGradient: LinearGradient {
@@ -46,18 +54,27 @@ Item {
                 GradientStop { position: 0; color: "white" }
                 GradientStop { position: 1; color: "transparent" }
             }
-            PathRectangle {
-                width: glass.width - 2
-                height: glass.height - 2
-                radius: Math.max(0, glass.radius - 1)
-            }
-            PathRectangle {
-                x: 1
-                y: 1
-                width: glass.width - 4
-                height: glass.height - 4
-                radius: Math.max(0, glass.radius - 2)
-            }
+            // Outer rounded rectangle (Qt 6.0+ compatible, avoids Qt 6.8-only PathRectangle).
+            startX: orad; startY: 0
+            PathLine { x: highlightPath.ow - highlightPath.orad; y: 0 }
+            PathArc { x: highlightPath.ow; y: highlightPath.orad; radiusX: highlightPath.orad; radiusY: highlightPath.orad }
+            PathLine { x: highlightPath.ow; y: highlightPath.oh - highlightPath.orad }
+            PathArc { x: highlightPath.ow - highlightPath.orad; y: highlightPath.oh; radiusX: highlightPath.orad; radiusY: highlightPath.orad }
+            PathLine { x: highlightPath.orad; y: highlightPath.oh }
+            PathArc { x: 0; y: highlightPath.oh - highlightPath.orad; radiusX: highlightPath.orad; radiusY: highlightPath.orad }
+            PathLine { x: 0; y: highlightPath.orad }
+            PathArc { x: highlightPath.orad; y: 0; radiusX: highlightPath.orad; radiusY: highlightPath.orad }
+
+            // Inner rounded rectangle cutout (1 px inset).
+            PathMove { x: 1 + highlightPath.irad; y: 1 }
+            PathLine { x: 1 + highlightPath.iw - highlightPath.irad; y: 1 }
+            PathArc { x: 1 + highlightPath.iw; y: 1 + highlightPath.irad; radiusX: highlightPath.irad; radiusY: highlightPath.irad }
+            PathLine { x: 1 + highlightPath.iw; y: 1 + highlightPath.ih - highlightPath.irad }
+            PathArc { x: 1 + highlightPath.iw - highlightPath.irad; y: 1 + highlightPath.ih; radiusX: highlightPath.irad; radiusY: highlightPath.irad }
+            PathLine { x: 1 + highlightPath.irad; y: 1 + highlightPath.ih }
+            PathArc { x: 1; y: 1 + highlightPath.ih - highlightPath.irad; radiusX: highlightPath.irad; radiusY: highlightPath.irad }
+            PathLine { x: 1; y: 1 + highlightPath.irad }
+            PathArc { x: 1 + highlightPath.irad; y: 1; radiusX: highlightPath.irad; radiusY: highlightPath.irad }
         }
     }
 

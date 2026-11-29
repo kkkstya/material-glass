@@ -25,21 +25,71 @@ Item {
     PlasmaNM.AvailableDevices { id: availableDevices }
     PlasmaNM.NetworkStatus { id: networkStatus }
     PlasmaNM.Handler { id: nmHandler }
+    PlasmaNM.NetworkModel { id: networkModel }
+    PlasmaNM.AppletProxyModel {
+        id: networkProxyModel
+        sourceModel: networkModel
+    }
 
     readonly property bool wifiAvailable: availableDevices.wirelessDeviceAvailable && enabledConnections.wirelessHwEnabled
     readonly property bool wifiEnabled: enabledConnections.wirelessEnabled
     readonly property string networkSummary: networkStatus.activeConnections
+    readonly property alias networks: networkProxyModel
     function setWifiEnabled(enable) { nmHandler.enableWireless(enable); }
+    function requestWifiScan() { nmHandler.requestScan(); }
+    function toggleNetwork(connectionPath, devicePath, specificPath, connectionState, hasUuid, securityType) {
+        if (connectionState === PlasmaNM.Enums.Activated || connectionState === PlasmaNM.Enums.Activating) {
+            nmHandler.deactivateConnection(connectionPath, devicePath);
+            return;
+        }
+        if (hasUuid && connectionPath && connectionPath.length > 0) {
+            nmHandler.activateConnection(connectionPath, devicePath, specificPath);
+            return;
+        }
+        if (securityType === PlasmaNM.Enums.NoneSecurity) {
+            nmHandler.addAndActivateConnection(devicePath, specificPath);
+        } else {
+            // Unsaved secured network: open Plasma's network KCM for secure credential entry.
+            run("kcmshell6 kcm_networkmanagement");
+        }
+    }
+    function openNetworkSettings() { run("kcmshell6 kcm_networkmanagement"); }
 
     // ---- Bluetooth -----------------------------------------------------------
 
     readonly property bool bluetoothAvailable: BluezQt.Manager.bluetoothBlocked || BluezQt.Manager.adapters.length > 0
     readonly property bool bluetoothEnabled: BluezQt.Manager.bluetoothOperational
     readonly property int bluetoothConnected: BluezQt.Manager.connectedDevices.length
+    readonly property var pairedBluetoothDevices: {
+        // Touch connectedDevices so bindings re-evaluate when connection states change.
+        const _connectedCount = BluezQt.Manager.connectedDevices.length;
+        const all = BluezQt.Manager.devices || [];
+        const paired = [];
+        for (let i = 0; i < all.length; ++i) {
+            if (all[i] && all[i].paired)
+                paired.push(all[i]);
+        }
+        paired.sort((a, b) => {
+            if (a.connected !== b.connected)
+                return a.connected ? -1 : 1;
+            const an = String(a.friendlyName || a.name || "");
+            const bn = String(b.friendlyName || b.name || "");
+            return an.localeCompare(bn);
+        });
+        return paired;
+    }
     function setBluetoothEnabled(enable) {
         BluezQt.Manager.bluetoothBlocked = !enable;
         BluezQt.Manager.adapters.forEach(adapter => { adapter.powered = enable; });
     }
+    function toggleBluetoothDevice(device) {
+        if (!device) return;
+        if (device.connected)
+            device.disconnectFromDevice();
+        else
+            device.connectToDevice();
+    }
+    function openBluetoothSettings() { run("kcmshell6 kcm_bluetooth"); }
 
     // ---- Do Not Disturb ------------------------------------------------------
 
@@ -99,8 +149,16 @@ Item {
             NightLightInhibitor.toggleInhibition();
     }
 
-    // ---- Volume --------------------------------------------------------------
+    // ---- Volume & audio outputs ----------------------------------------------
 
+    SinkModel { id: sinkModel }
+    PulseObjectFilterModel {
+        id: filteredSinks
+        sourceModel: sinkModel
+        filterOutInactiveDevices: true
+    }
+
+    readonly property alias sinks: filteredSinks
     readonly property var sink: PreferredDevice.sink
     readonly property real volume: sink ? Math.min(1, sink.volume / PulseAudio.NormalVolume) : 0
     readonly property bool muted: sink ? sink.muted : true
@@ -112,6 +170,11 @@ Item {
             sink.muted = false;
     }
     function toggleMute() { if (sink) sink.muted = !sink.muted; }
+    function setDefaultSink(sinkObject) {
+        if (sinkObject)
+            sinkObject.default = true;
+    }
+    function openAudioSettings() { run("kcmshell6 kcm_pulseaudio"); }
 
     // ---- Screen brightness ---------------------------------------------------
 

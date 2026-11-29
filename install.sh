@@ -24,7 +24,8 @@
 #   ./install.sh --switch-layout islands|shelf
 #                                    switch panel layout live without resetting
 #                                    your desktop widgets
-#   ./install.sh --sddm              print the (sudo) steps for the login screen
+#   ./install.sh --sddm              run SDDM pre-flight checks and print the sudo install command
+#   ./install.sh --check             verify Qt, Plasma, QML modules, and build tools on this machine
 #   ./install.sh --uninstall         remove everything this script installed
 set -euo pipefail
 
@@ -41,11 +42,13 @@ PLASMOIDS=(
   materialglass.ataglance
   materialglass.sysmonitor
   materialglass.calendar
+  materialglass.tasks
+  materialglass.gemini
 )
 STYLES=(material-glass-light material-glass-dark)
 LNF=(materialglass.dark.desktop materialglass.light.desktop)
 
-fonts=0 apply="" layout=0 switch_layout="" uninstall=0 gtk="" qqc2=0 native=0 glass=0 blur=0 sddm=0
+fonts=0 apply="" layout=0 switch_layout="" uninstall=0 gtk="" qqc2=0 native=0 glass=0 blur=0 sddm=0 check=0
 need_value() {
   if [[ $# -lt 2 || ( "$2" != dark && "$2" != light ) ]]; then
     echo "$1 expects 'dark' or 'light'" >&2
@@ -66,12 +69,40 @@ while [[ $# -gt 0 ]]; do
     --glass) glass=1 ;;
     --blur) blur=1 ;;
     --sddm) sddm=1 ;;
+    --check) check=1 ;;
     --uninstall) uninstall=1 ;;
-    -h|--help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
   shift
 done
+
+if [[ $check -eq 1 ]]; then
+  echo "Material Glass environment check"
+  echo "  Session: ${XDG_SESSION_TYPE:-unknown} (${XDG_CURRENT_DESKTOP:-unknown})"
+  for cmd in plasmashell kpackagetool6 plasma-apply-lookandfeel qdbus6 kwriteconfig6 sddm-greeter-qt6 cmake ninja; do
+    if command -v "$cmd" >/dev/null 2>&1; then
+      printf "  [ok]   %s (%s)\n" "$cmd" "$(command -v "$cmd")"
+    else
+      printf "  [miss] %s\n" "$cmd"
+    fi
+  done
+  if command -v plasmashell >/dev/null 2>&1; then
+    echo "  Plasma: $(plasmashell --version 2>/dev/null || echo unknown)"
+  fi
+  if command -v qtdiag6 >/dev/null 2>&1; then
+    echo "  Qt:     $(qtdiag6 2>/dev/null | head -n 1 || echo unknown)"
+  fi
+  if grep -qxF "Google Sans" <<<"$(fc-list : family 2>/dev/null)"; then
+    echo "  [ok]   Google Sans font installed"
+  else
+    echo "  [warn] Google Sans not installed (run ./install.sh --fonts)"
+  fi
+  if command -v sddm-greeter-qt6 >/dev/null 2>&1; then
+    "$ROOT/tools/install-sddm.sh" --test-only || true
+  fi
+  exit 0
+fi
 
 if [[ $uninstall -eq 1 ]]; then
   for id in "${PLASMOIDS[@]}"; do
@@ -79,6 +110,8 @@ if [[ $uninstall -eq 1 ]]; then
   done
   for id in "${STYLES[@]}" material-glass; do rm -rf "$DATA/plasma/desktoptheme/$id"; done
   rm -rf "$DATA/icons/material-glass"
+  # Web widgets (Tasks, Gemini): Google sign-in cookies, page cache and snapshots.
+  rm -rf "$DATA/material-glass/web" "${XDG_CACHE_HOME:-$HOME/.cache}/material-glass"
   for id in "${LNF[@]}"; do rm -rf "$DATA/plasma/look-and-feel/$id"; done
   rm -f "$DATA/color-schemes/MaterialGlassDark.colors" "$DATA/color-schemes/MaterialGlassLight.colors"
   "$ROOT/tools/install-gtk.sh" --uninstall >/dev/null 2>&1 || true
@@ -265,16 +298,9 @@ if [[ -n "$apply" ]]; then
 fi
 
 if [[ $sddm -eq 1 ]]; then
-  cat <<EOF
-
-Login screen (SDDM) - run these yourself, they need root:
-  sudo cp -r "$ROOT/sddm/material-glass" /usr/share/sddm/themes/material-glass
-  sudo mkdir -p /etc/sddm.conf.d
-  printf '[Theme]\nCurrent=material-glass\n' | sudo tee /etc/sddm.conf.d/10-material-glass.conf
-  sudo mkdir -p /usr/local/share/fonts/material-glass
-  sudo cp ~/.local/share/fonts/material-glass/*.ttf /usr/local/share/fonts/material-glass/
-  sudo fc-cache -f
-EOF
+  echo ""
+  echo "Running SDDM pre-flight checks..."
+  "$ROOT/tools/install-sddm.sh" --test-only
 fi
 
 if [[ -n "$switch_layout" ]]; then

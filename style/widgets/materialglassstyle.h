@@ -16,6 +16,8 @@
         like the M3 navigation drawer's active indicator
       - tab bars: pill tabs, the selected tab gets a tonal container; no tab frame
       - scroll bars: thin pill thumb without a track, wider on hover
+      - combo boxes: outlined M3 dropdown with medium corners and crisp chevron
+      - menus: M3 surface container with pill-shaped hover/active item indicators
       - frames: no hard panel frames; separators become M3 dividers
     Colors come from the widget palette, which the Material Glass color scheme fills
     with M3 roles (Highlight = primary, HighlightedText = on primary,
@@ -54,5 +56,7 @@ private:
     void drawItemViewItem(const QStyleOption *option, QPainter *painter, const QWidget *widget) const;
     void drawTab(const QStyleOption *option, QPainter *painter, const QWidget *widget) const;
     void drawScrollBar(const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget) const;
+    void drawComboBox(const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget) const;
+    void drawMenuItem(const QStyleOption *option, QPainter *painter, const QWidget *widget) const;
     void drawFrame(const QStyleOption *option, QPainter *painter, const QWidget *widget) const;
 };

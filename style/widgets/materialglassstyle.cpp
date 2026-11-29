@@ -7,8 +7,10 @@
 
 #include <QAbstractButton>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QFrame>
 #include <QLineEdit>
+#include <QMenu>
 #include <QPainter>
 #include <QPainterPath>
 #include <QProgressBar>
@@ -23,6 +25,7 @@ namespace
 
 // M3 shape scale (dp == logical px).
 constexpr qreal cornerExtraSmall = 2;  // checkbox corners (M3 checkbox uses 2dp)
+constexpr qreal cornerSmall = 8;       // menu item highlight corners
 constexpr qreal cornerMedium = 12;
 
 // M3 state layer opacities.
@@ -511,6 +514,174 @@ void MaterialGlassStyle::drawFrame(const QStyleOption *option, QPainter *painter
     }
 }
 
+void MaterialGlassStyle::drawComboBox(const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget) const
+{
+    const auto *cb = qstyleoption_cast<const QStyleOptionComboBox *>(option);
+    if (!cb) {
+        QProxyStyle::drawComplexControl(CC_ComboBox, option, painter, widget);
+        return;
+    }
+
+    const Roles r(option->palette);
+    const bool enabled = option->state & State_Enabled;
+    const bool focused = (option->state & State_HasFocus) || (option->state & State_On);
+    const bool hovered = option->state & State_MouseOver;
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing);
+
+    const QRectF rect = QRectF(option->rect).adjusted(1, 1, -1, -1);
+    const QPainterPath shape = roundedRect(rect, cornerMedium);
+
+    if (cb->frame) {
+        painter->fillPath(shape, enabled ? option->palette.color(QPalette::Base)
+                                         : withAlpha(r.onSurface, 0.04));
+        if (!cb->editable) {
+            stateLayer(painter, option, shape, r.onSurface);
+        }
+        const QColor borderColor = !enabled ? withAlpha(r.onSurface, disabledContainer)
+                                 : focused  ? r.primary
+                                 : hovered  ? r.onSurface
+                                            : r.outline;
+        painter->setPen(QPen(borderColor, focused ? 2.0 : 1.0));
+        painter->setBrush(Qt::NoBrush);
+        painter->drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), cornerMedium, cornerMedium);
+    } else if (!cb->editable) {
+        stateLayer(painter, option, shape, r.onSurface);
+    }
+
+    // Crisp vector dropdown chevron inside SC_ComboBoxArrow.
+    if (cb->subControls & SC_ComboBoxArrow) {
+        const QRect arrowRect = subControlRect(CC_ComboBox, cb, SC_ComboBoxArrow, widget);
+        const QPointF c = QRectF(arrowRect).center();
+        const qreal halfW = 4.2;
+        const qreal halfH = 2.2;
+        QPainterPath chevron;
+        chevron.moveTo(c.x() - halfW, c.y() - halfH);
+        chevron.lineTo(c.x(), c.y() + halfH);
+        chevron.lineTo(c.x() + halfW, c.y() - halfH);
+        const QColor chevronColor = !enabled ? withAlpha(r.onSurface, disabledContent)
+                                  : focused  ? r.primary
+                                             : r.onSurfaceVariant;
+        painter->setPen(QPen(chevronColor, 1.75, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter->setBrush(Qt::NoBrush);
+        painter->drawPath(chevron);
+    }
+
+    painter->restore();
+}
+
+void MaterialGlassStyle::drawMenuItem(const QStyleOption *option, QPainter *painter, const QWidget *widget) const
+{
+    const auto *mi = qstyleoption_cast<const QStyleOptionMenuItem *>(option);
+    if (!mi) {
+        QProxyStyle::drawControl(CE_MenuItem, option, painter, widget);
+        return;
+    }
+
+    const Roles r(option->palette);
+
+    if (mi->menuItemType == QStyleOptionMenuItem::Separator) {
+        painter->save();
+        const qreal y = option->rect.center().y() + 0.5;
+        painter->setPen(QPen(withAlpha(r.outline, 0.30), 1.0));
+        painter->drawLine(QPointF(option->rect.left() + 12, y), QPointF(option->rect.right() - 12, y));
+        painter->restore();
+        return;
+    }
+
+    if (mi->menuItemType == QStyleOptionMenuItem::EmptyArea) {
+        return;
+    }
+
+    const bool enabled = mi->state & State_Enabled;
+    const bool selected = (mi->state & State_Selected) && enabled;
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing);
+
+    // M3 pill-rounded tonal highlight for hovered/selected menu item.
+    const QRectF itemRect = QRectF(option->rect).adjusted(6, 2, -6, -2);
+    if (selected) {
+        painter->fillPath(roundedRect(itemRect, cornerSmall), r.tonal);
+    }
+
+    const QColor fg = !enabled  ? withAlpha(r.onSurface, disabledContent)
+                    : selected  ? r.onTonal
+                                : r.onSurface;
+    const QColor secondaryFg = !enabled ? withAlpha(r.onSurface, disabledContent)
+                             : selected ? withAlpha(r.onTonal, 0.78)
+                                        : r.onSurfaceVariant;
+
+    int left = option->rect.left() + 14;
+    const int right = option->rect.right() - 14;
+    const int cy = option->rect.center().y();
+
+    // Check indicator or icon.
+    const int iconSize = std::max(16, mi->maxIconWidth);
+    const bool hasIconColumn = mi->menuHasCheckableItems || mi->maxIconWidth > 0 || !mi->icon.isNull();
+    if (hasIconColumn) {
+        const QRect iconRect(left, cy - 8, 16, 16);
+        if (mi->checkType != QStyleOptionMenuItem::NotCheckable && mi->checked) {
+            QPainterPath check;
+            if (mi->checkType == QStyleOptionMenuItem::Exclusive) {
+                painter->setBrush(selected ? r.onTonal : r.primary);
+                painter->setPen(Qt::NoPen);
+                painter->drawEllipse(QPointF(iconRect.center()), 4.0, 4.0);
+            } else {
+                check.moveTo(iconRect.left() + 2.5, iconRect.center().y() + 0.5);
+                check.lineTo(iconRect.left() + 6.5, iconRect.bottom() - 3.5);
+                check.lineTo(iconRect.right() - 2.0, iconRect.top() + 3.5);
+                painter->setPen(QPen(selected ? r.onTonal : r.primary, 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+                painter->setBrush(Qt::NoBrush);
+                painter->drawPath(check);
+            }
+        } else if (!mi->icon.isNull()) {
+            const QIcon::Mode mode = !enabled ? QIcon::Disabled
+                                   : selected ? QIcon::Active
+                                              : QIcon::Normal;
+            mi->icon.paint(painter, iconRect, Qt::AlignCenter, mode, mi->checked ? QIcon::On : QIcon::Off);
+        }
+        left += std::max(24, iconSize + 8);
+    }
+
+    // Submenu chevron on the right.
+    int textRight = right;
+    if (mi->menuItemType == QStyleOptionMenuItem::SubMenu) {
+        const qreal cx = right - 4.0;
+        QPainterPath arrow;
+        arrow.moveTo(cx - 2.5, cy - 4.0);
+        arrow.lineTo(cx + 2.5, cy);
+        arrow.lineTo(cx - 2.5, cy + 4.0);
+        painter->setPen(QPen(secondaryFg, 1.6, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter->setBrush(Qt::NoBrush);
+        painter->drawPath(arrow);
+        textRight -= 16;
+    }
+
+    // Split label and shortcut ("\t").
+    const int tabIdx = mi->text.indexOf(QLatin1Char('\t'));
+    const QString label = tabIdx >= 0 ? mi->text.left(tabIdx) : mi->text;
+    const QString shortcut = tabIdx >= 0 ? mi->text.mid(tabIdx + 1) : QString();
+
+    painter->setFont(mi->font);
+    if (!shortcut.isEmpty()) {
+        const int shortcutW = mi->fontMetrics.horizontalAdvance(shortcut);
+        const QRect shortcutRect(textRight - shortcutW, option->rect.top(), shortcutW, option->rect.height());
+        painter->setPen(secondaryFg);
+        painter->drawText(shortcutRect, Qt::AlignRight | Qt::AlignVCenter | Qt::TextSingleLine, shortcut);
+        textRight -= shortcutW + 16;
+    }
+
+    const QRect textRect(left, option->rect.top(), std::max(0, textRight - left), option->rect.height());
+    painter->setPen(fg);
+    const int flags = Qt::AlignLeft | Qt::AlignVCenter | Qt::TextSingleLine
+                    | (styleHint(SH_UnderlineShortcut, mi, widget) ? Qt::TextShowMnemonic : Qt::TextHideMnemonic);
+    painter->drawText(textRect, flags, label);
+
+    painter->restore();
+}
+
 // ---- dispatch -----------------------------------------------------------------
 
 void MaterialGlassStyle::drawControl(ControlElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const
@@ -553,6 +724,9 @@ void MaterialGlassStyle::drawControl(ControlElement element, const QStyleOption 
     }
     case CE_ShapedFrame:
         drawFrame(option, painter, widget);
+        return;
+    case CE_MenuItem:
+        drawMenuItem(option, painter, widget);
         return;
     default:
         QProxyStyle::drawControl(element, option, painter, widget);
@@ -622,6 +796,20 @@ void MaterialGlassStyle::drawPrimitive(PrimitiveElement element, const QStyleOpt
         painter->restore();
         return;
     }
+    case PE_PanelMenu: {
+        const Roles r(option->palette);
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        const QRectF rect = QRectF(option->rect).adjusted(0.5, 0.5, -0.5, -0.5);
+        const QColor menuSurface = mix(r.surface, r.onSurface, 0.04);
+        painter->setBrush(menuSurface);
+        painter->setPen(QPen(withAlpha(r.outline, 0.35), 1.0));
+        painter->drawRoundedRect(rect, cornerMedium, cornerMedium);
+        painter->restore();
+        return;
+    }
+    case PE_FrameMenu:
+        return;
     default:
         QProxyStyle::drawPrimitive(element, option, painter, widget);
     }
@@ -635,6 +823,10 @@ void MaterialGlassStyle::drawComplexControl(ComplexControl control, const QStyle
     }
     if (control == CC_ScrollBar) {
         drawScrollBar(option, painter, widget);
+        return;
+    }
+    if (control == CC_ComboBox) {
+        drawComboBox(option, painter, widget);
         return;
     }
     QProxyStyle::drawComplexControl(control, option, painter, widget);
@@ -671,6 +863,20 @@ QSize MaterialGlassStyle::sizeFromContents(ContentsType type, const QStyleOption
         break;
     case CT_LineEdit:
         result.setHeight(std::max(result.height(), 36));
+        break;
+    case CT_ComboBox:
+        result.rwidth() += 12;
+        result.setHeight(std::max(result.height(), 36));
+        break;
+    case CT_MenuItem:
+        if (const auto *mi = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
+            if (mi->menuItemType == QStyleOptionMenuItem::Separator) {
+                result.setHeight(10);
+            } else {
+                result.rwidth() += 24;
+                result.setHeight(std::max(result.height(), 34));
+            }
+        }
         break;
     default:
         break;

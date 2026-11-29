@@ -19,9 +19,12 @@ Item {
     property bool checked: false
     property bool wide: true
     property string accent: "primary"
+    property bool expandable: false
+    property bool expanded: false
 
     signal clicked()
     signal pressAndHold()
+    signal expandClicked()
 
     readonly property string accentCap: accent.charAt(0).toUpperCase() + accent.slice(1)
     readonly property color containerColor: checked ? tokens.color[accent + "Container"]
@@ -70,8 +73,8 @@ Item {
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: tile.wide ? 20 : 0
-            anchors.rightMargin: tile.wide ? 16 : 0
-            spacing: 12
+            anchors.rightMargin: tile.wide ? (tile.expandable ? 6 : 16) : 0
+            spacing: tile.expandable ? 8 : 12
 
             Symbol {
                 tokens: tile.tokens
@@ -108,16 +111,63 @@ Item {
                     Layout.fillWidth: true
                 }
             }
+
+            Rectangle {
+                visible: tile.wide && tile.expandable
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: 24
+                Layout.alignment: Qt.AlignVCenter
+                color: tile.contentColor
+                opacity: 0.22
+            }
+
+            Item {
+                id: expandZone
+                visible: tile.wide && tile.expandable
+                Layout.preferredWidth: 32
+                Layout.preferredHeight: 40
+                Layout.alignment: Qt.AlignVCenter
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: width / 2
+                    color: tile.contentColor
+                    opacity: expandMouse.pressed ? 0.14 : (expandMouse.containsMouse ? 0.10 : 0)
+                }
+
+                Symbol {
+                    anchors.centerIn: parent
+                    tokens: tile.tokens
+                    name: tile.expanded ? "expand_less" : "expand_more"
+                    size: 20
+                    color: tile.contentColor
+                }
+            }
         }
     }
 
     MouseArea {
         id: mouse
-        anchors.fill: parent
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: (tile.wide && tile.expandable) ? expandMouse.left : parent.right
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: tile.clicked()
         onPressAndHold: tile.pressAndHold()
+    }
+
+    MouseArea {
+        id: expandMouse
+        visible: tile.wide && tile.expandable
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        width: 40
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: tile.expandClicked()
     }
 
     Keys.onSpacePressed: tile.clicked()

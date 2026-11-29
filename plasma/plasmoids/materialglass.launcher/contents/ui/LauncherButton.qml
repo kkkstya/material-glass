@@ -70,10 +70,13 @@ Item {
                     GradientStop { position: 0.75; color: root.tokens.color.gradient[3] }
                     GradientStop { position: 1.00; color: root.tokens.color.gradient[0] }
                 }
-                PathRectangle {
-                    width: disc.width
-                    height: disc.height
-                    radius: disc.width / 2
+                PathAngleArc {
+                    centerX: disc.width / 2
+                    centerY: disc.height / 2
+                    radiusX: disc.width / 2
+                    radiusY: disc.height / 2
+                    startAngle: 0
+                    sweepAngle: 360
                 }
             }
         }

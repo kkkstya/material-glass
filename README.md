@@ -222,7 +222,7 @@ A **C++ `QProxyStyle` named `MaterialGlass`, layered over stock Breeze** (`style
 - sliders: M3 Expressive slider (16 px track, bar handle, gaps, stop indicator);
 - progress bars: M3 linear indicator (4 px track, gap).
 
-Also overridden, for Dolphin and every Qt Widgets app: pill-shaped selection/hover in item views and sidebars (M3 navigation-drawer indicator), pill tabs with a tonal selected tab and no tab frame, thin pill scroll bars without a track, no hard panel frames (separators become M3 dividers). Not yet overridden: combo boxes, tool buttons, menus (Breeze draws them with the M3 colors). Dolphin's classic menu bar is an app setting (Ctrl+M), not a style choice. **Animations:** none of our own yet; spring motion stays in the QML shell.
+Also overridden, for Dolphin and every Qt Widgets app: pill-shaped selection/hover in item views and sidebars (M3 navigation-drawer indicator), pill tabs with a tonal selected tab and no tab frame, thin pill scroll bars without a track, pill tool buttons, outlined M3 combo boxes, rounded M3 menus with pill item highlights, and no hard panel frames (separators become M3 dividers). Dolphin's classic menu bar is an app setting (Ctrl+M), not a style choice. **Animations:** none of our own yet; spring motion stays in the QML shell.
 
 ### Kirigami / QQC2 and GTK
 
@@ -240,7 +240,7 @@ Many native Plasma 6 apps (System Settings, Discover, etc.) are built with Qt Qu
 | 1 | **Foundation** | ✅ Done | M3 tokens (`tokens/`), HCT palette generator from four Google seeds, `MaterialGlassDark` / `MaterialGlassLight` KDE color schemes, `Tokens.qml`, font installer |
 | 2 | **Plasma Style** | ✅ Done | Geometric SVG generator (`material-glass-light`, `material-glass-dark`): islands, popups, tooltips, desktop widgets, dock tasks, list items across 3 glass tiers (`translucent/`, default, `opaque/`) |
 | 3 | **Islands** | ✅ Done | Two-island Global Theme layout + shared QML components (`GlassSurface`, `GeminiRim`, `Symbol`, `Tile`, `SliderTile`, `IconButton`, `SearchField`) |
-| 4 | **Quick Settings & Launcher** | ✅ Done | `materialglass.quicksettings` (status icons + tile drawer + M3 Expressive sliders + MPRIS media + live `Islands`/`Shelf` switcher) and `materialglass.launcher` (search, all apps grid, KRunner, Meta key) |
+| 4 | **Quick Settings & Launcher** | ✅ Done | `materialglass.quicksettings` (status icons, battery pill, multi-display brightness, audio output switcher, expandable Wi-Fi/Bluetooth drawers, MPRIS media, live `Islands`/`Shelf` switcher) and `materialglass.launcher` (search, Pinned/All/Recent tabs, category filter chips, one-click pinning, KRunner, Meta key) |
 | 5 | **KWin Effect** | ✅ Built | `kwin/glass`: fork of KWin 6.6.7's blur effect with a lens pass (refraction, chromatic dispersion, edge light) replacing the on-screen passes |
 | 6 | **Icons** | ✅ Done | `icons/material-glass`: full-color folders (45) and file cards (140), unified white-squircle rainbow app icons, full monochrome KCM coverage for System Settings, Material Symbols Rounded outline icons |
 | 7 | **Window Decoration** | ✅ Built | `kwin/decoration`: KDecoration3 plugin from scratch; merged title bar, round tonal buttons, 12 dp corners via `setBorderRadius`, M3 elevation shadows |
@@ -265,7 +265,8 @@ Generated assets (color schemes, SVGs, icons, `gtk.css`, `Tokens.qml`, Global Th
 ./install.sh --switch-layout shelf   # switch live between 'islands' and 'shelf' (keeps desktop widgets)
 ./install.sh --blur                  # use KWin's standard Blur (recommended for now)
 ./install.sh --glass                 # switch to Liquid Glass (after --native and a new login)
-./install.sh --sddm                  # print the sudo steps for the login screen
+./install.sh --sddm                  # run SDDM pre-flight checks (default + software renderer) and print sudo command
+./install.sh --check                 # check Plasma, Qt, fonts, and SDDM compatibility on this machine
 ./install.sh --uninstall             # remove everything installed by the script
 ```
 
@@ -291,11 +292,11 @@ Preview a plasmoid standalone without changing your desktop layout:
 1. **Island heights:** the 24 px panel radius assumes islands of at least 48 px; a lower panel would overlap its corner tiles.
 2. **Tray duplicates:** hiding the stock tray applets relies on the layout script reaching the tray's inner containment (`SystrayContainmentId`); if a future Plasma changes that, hide them in the tray settings.
 3. **Fonts:** `--apply` sets Google Sans only when fontconfig already lists it; run `--fonts` once first.
-4. **Dark mode tile:** Currently switches the KDE color scheme (`MaterialGlassDark` / `MaterialGlassLight`) rather than applying the full Global Theme.
+4. **Dark mode tile:** Switches the full Material Glass Global Theme (color scheme, Plasma style, and cached GTK3/GTK4 CSS overrides); falls back to color scheme + Plasma style if `plasma-apply-lookandfeel` is unavailable.
 5. **Private Plasma QML modules:** `Backends.qml` relies on Plasma's internal applet modules (network, Bluetooth, DND, Night Light, audio, brightness, power profiles, MPRIS), which may change between Plasma releases.
 6. **Lock screen:** Plasma 6.6 loads the lock screen from the shell package (`/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen`), not from Look-and-Feel packages. Our `lockscreen/` files keep Breeze's contract but are ignored until we ship them another way.
 7. **Liquid Glass vs. Blur:** both effects provide the blur Wayland protocol; enable only one. `--glass` refuses to switch until KWin actually lists `materialglass_glass` (the plugin path is read at login), so the desktop never ends up without blur; `--blur` switches back. Shell surfaces report no corner radius, so the lens assumes `min(28 px, half the shorter side)` (exact for the islands and popups, approximate for tooltips).
-8. **SDDM:** needs the fonts installed system-wide (`./install.sh --sddm` prints the `sudo` commands); user/session model roles have been verified against SDDM 0.21.
+8. **SDDM:** core greeter depends only on `QtQuick` (no Kirigami, `QtQuick.Shapes`, or `PathRectangle`; backdrop blur is loaded dynamically only on hardware-accelerated GPUs with `QtQuick.Effects`, with a clean frosted fallback on `QT_QUICK_BACKEND=software`). Install safely via `sudo ./tools/install-sddm.sh` which verifies `sddm-greeter-qt6`, runs pre-flight checks in default and software modes, sets `a+rX` permissions, and installs Google Sans system-wide.
 
 ---
 

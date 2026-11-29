@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Material Glass contributors" }],
+        "Category": "Online Services",
+        "Description": "Gemini in a Material Glass popup (the Google site itself, no API key)",
+        "EnabledByDefault": true,
+        "Icon": "im-google",
+        "Id": "materialglass.gemini",
+        "License": "GPL-3.0-or-later",
+        "Name": "Material Glass: Gemini",
+        "Version": "0.1.0",
+        "Website": ""
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
