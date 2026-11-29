@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# install-fonts.sh - per-user font installer for the plasma-m3 theme.
+# install-fonts.sh - per-user font installer for the material-glass theme.
 #
-# Installs into ~/.local/share/fonts/plasma-m3/ :
+# Installs into ~/.local/share/fonts/material-glass/ :
 #   * Google Sans Flex  (variable, SIL OFL 1.1)  - google/fonts, ofl/googlesansflex
 #   * Google Sans       (variable, SIL OFL 1.1)  - google/fonts, ofl/googlesans
 #   * Google Sans Code  (monospace, SIL OFL 1.1) - google/fonts, ofl/googlesanscode
@@ -12,7 +12,7 @@
 # Usage: install-fonts.sh [--force] [--uninstall] [-h|--help]
 set -euo pipefail
 
-DEST="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/plasma-m3"
+DEST="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/material-glass"
 FONTS_SHA="5026800714d07231937d92eb4cceabf06e05d74e"
 ICONS_SHA="10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7"
 FONTS_BASE="https://raw.githubusercontent.com/google/fonts/$FONTS_SHA/ofl"

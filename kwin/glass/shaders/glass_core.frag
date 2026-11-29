@@ -1,6 +1,6 @@
 #version 140
 
-// Plasma M3 Liquid Glass, final on-screen pass (GLSL 1.40 core profile).
+// Material Glass Liquid Glass, final on-screen pass (GLSL 1.40 core profile).
 //
 // 1. Last dual Kawase upsample of the blurred background (same taps as KWin's blur).
 // 2. Lens: within `lensWidth` of the shape's edge, the sample point is pushed inward

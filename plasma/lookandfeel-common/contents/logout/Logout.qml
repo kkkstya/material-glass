@@ -1,5 +1,5 @@
 /*
-    Plasma M3 logout screen.
+    Material Glass logout screen.
 
     Same integration contract as the Breeze logout screen: the root item emits
     the *Requested signals that ksmserver listens to, and reads the context

@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Material Glass contributors" }],
+        "Category": "System Information",
+        "Description": "Material Design 3 Expressive CPU, GPU, and RAM load monitor with live circular rings",
+        "EnabledByDefault": true,
+        "Icon": "utilities-system-monitor",
+        "Id": "materialglass.sysmonitor",
+        "License": "GPL-3.0-or-later",
+        "Name": "Material Glass: System Monitor",
+        "Version": "0.1.0",
+        "Website": ""
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -112,8 +112,8 @@ def write_color_schemes(schemes: dict, out_dir: Path) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     written = []
     for variant, title in (("dark", "Dark"), ("light", "Light")):
-        scheme_id = f"PlasmaM3{title}"
+        scheme_id = f"MaterialGlass{title}"
         path = out_dir / f"{scheme_id}.colors"
-        path.write_text(build_colors(schemes[variant], variant == "dark", f"Plasma M3 {title}", scheme_id))
+        path.write_text(build_colors(schemes[variant], variant == "dark", f"Material Glass {title}", scheme_id))
         written.append(path)
     return written

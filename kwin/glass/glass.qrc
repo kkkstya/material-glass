@@ -1,5 +1,5 @@
 <!DOCTYPE RCC><RCC version="1.0">
-<qresource prefix="/effects/plasmam3glass/">
+<qresource prefix="/effects/materialglassglass/">
   <file>shaders/downsample.frag</file>
   <file>shaders/downsample_core.frag</file>
   <file>shaders/glass.frag</file>

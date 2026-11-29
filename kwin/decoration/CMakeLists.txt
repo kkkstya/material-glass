@@ -1,20 +1,20 @@
-# Plasma M3 window decoration (KDecoration3 plugin).
+# Material Glass window decoration (KDecoration3 plugin).
 
-add_library(plasmam3decoration MODULE
+add_library(materialglassdecoration MODULE
     decoration.cpp
     button.cpp
 )
 
-set_target_properties(plasmam3decoration PROPERTIES
-    OUTPUT_NAME plasmam3
+set_target_properties(materialglassdecoration PROPERTIES
+    OUTPUT_NAME materialglass
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/org.kde.kdecoration3"
 )
 
-target_link_libraries(plasmam3decoration PRIVATE
+target_link_libraries(materialglassdecoration PRIVATE
     KDecoration3::KDecoration
     KF6::CoreAddons
     KF6::ColorScheme
     Qt6::Gui
 )
 
-install(TARGETS plasmam3decoration DESTINATION ${KDE_INSTALL_PLUGINDIR}/org.kde.kdecoration3)
+install(TARGETS materialglassdecoration DESTINATION ${KDE_INSTALL_PLUGINDIR}/org.kde.kdecoration3)

@@ -1,4 +1,4 @@
-"""Icon theme generator for Plasma M3.
+"""Icon theme generator for Material Glass.
 
 Builds a freedesktop icon theme from the Material Symbols Rounded variable
 font:
@@ -28,7 +28,7 @@ from fontTools.varLib import instancer
 
 FONT_PATH = (
     Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
-    / "fonts/plasma-m3/MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf"
+    / "fonts/material-glass/MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf"
 )
 
 # Default text color baked into the recolorable stylesheet (Breeze text).
@@ -929,7 +929,7 @@ def _index_theme(dirs: list[tuple[str, str, int, int, int]]) -> str:
     names = ",".join(d[0] for d in dirs)
     out = [
         "[Icon Theme]",
-        "Name=Plasma M3",
+        "Name=Material Glass",
         "Comment=Material Design 3 Expressive icons (Material Symbols Rounded)",
         "Inherits=breeze,breeze-dark,hicolor",
         f"Directories={names}",

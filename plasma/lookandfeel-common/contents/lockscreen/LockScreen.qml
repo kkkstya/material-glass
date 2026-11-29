@@ -1,5 +1,5 @@
 /*
-    Plasma M3 lock screen entry point.
+    Material Glass lock screen entry point.
 
     Same contract as the Breeze lock screen read by kscreenlocker_greet: the
     root item exposes the "magic" properties and signals below.

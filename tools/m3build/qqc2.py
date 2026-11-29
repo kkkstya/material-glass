@@ -1,4 +1,4 @@
-"""Sync shared QML into the QtQuick Controls 2 style (style/qqc2/org/kde/plasmam3).
+"""Sync shared QML into the QtQuick Controls 2 style (style/qqc2/org/kde/materialglass).
 
 The style reads its design tokens from m3/Tokens.qml, a copy of
 plasma/shared/m3/Tokens.qml. Re-run after the tokens change:
@@ -16,7 +16,7 @@ SHARED_FILES = [
     ("plasma/shared/m3/Tokens.qml", "Tokens.qml"),
 ]
 
-STYLE_DIR = Path("style/qqc2/org/kde/plasmam3")
+STYLE_DIR = Path("style/qqc2/org/kde/materialglass")
 
 
 def write_qqc2(root: Path) -> list[Path]:

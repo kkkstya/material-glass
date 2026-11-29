@@ -1,8 +1,8 @@
 /*
-    SPDX-FileCopyrightText: 2026 Plasma M3 contributors
+    SPDX-FileCopyrightText: 2026 Material Glass contributors
     SPDX-License-Identifier: GPL-3.0-or-later
 
-    A round tonal M3 icon button for the Plasma M3 window decoration.
+    A round tonal M3 icon button for the Material Glass window decoration.
 */
 
 #pragma once
@@ -11,7 +11,7 @@
 
 #include <QVariantAnimation>
 
-namespace PlasmaM3
+namespace MaterialGlass
 {
 
 class Decoration;
@@ -37,4 +37,4 @@ private:
     QVariantAnimation m_hoverAnimation;
 };
 
-} // namespace PlasmaM3
+} // namespace MaterialGlass

@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Install Plasma M3 GTK CSS overrides for the current user.
+# Install Material Glass GTK CSS overrides for the current user.
 #
 # Usage: tools/install-gtk.sh dark|light
 #        tools/install-gtk.sh --uninstall
 #
 # The user's own ~/.config/gtk-{3,4}.0/gtk.css is never replaced: our CSS is
-# copied to plasma-m3.css next to it and a single @import line is added at the
+# copied to material-glass.css next to it and a single @import line is added at the
 # top of gtk.css. KDE's GTK settings module may manage settings.ini in these
 # directories, but it does not touch gtk.css.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
-IMPORT='@import url("plasma-m3.css");'
+IMPORT='@import url("material-glass.css");'
 VERSIONS=(gtk-4.0 gtk-3.0)
 
 usage() { echo "usage: $0 dark|light|--uninstall" >&2; exit 1; }
@@ -29,9 +29,9 @@ uninstall() {
       cat "$tmp" > "$dir/gtk.css"
       rm -f "$tmp"
     fi
-    rm -f "$dir/plasma-m3.css" "$dir/plasma-m3-light.css" "$dir/plasma-m3-dark.css"
+    rm -f "$dir/material-glass.css" "$dir/material-glass-light.css" "$dir/material-glass-dark.css"
   done
-  echo "Plasma M3 GTK CSS removed."
+  echo "Material Glass GTK CSS removed."
 }
 
 install_variant() {
@@ -41,10 +41,10 @@ install_variant() {
     [ -f "$src" ] || { echo "missing $src (run tools/build.py first)" >&2; exit 1; }
     dir="$CONF/$v"
     mkdir -p "$dir"
-    cp "$src" "$dir/plasma-m3.css"
+    cp "$src" "$dir/material-glass.css"
     for cache_var in light dark; do
       cache_src="$ROOT/gtk/$cache_var/$v/gtk.css"
-      [ -f "$cache_src" ] && cp "$cache_src" "$dir/plasma-m3-$cache_var.css"
+      [ -f "$cache_src" ] && cp "$cache_src" "$dir/material-glass-$cache_var.css"
     done
     if [ ! -f "$dir/gtk.css" ]; then
       printf '%s\n' "$IMPORT" > "$dir/gtk.css"
@@ -76,7 +76,7 @@ install_variant() {
       rm -f "$tmp"
     fi
   done
-  echo "Plasma M3 GTK CSS ($variant) installed in $CONF/gtk-{3,4}.0/."
+  echo "Material Glass GTK CSS ($variant) installed in $CONF/gtk-{3,4}.0/."
 }
 
 case "$1" in

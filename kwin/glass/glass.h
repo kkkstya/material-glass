@@ -2,11 +2,11 @@
     SPDX-FileCopyrightText: 2010 Fredrik Höglund <fredrik@kde.org>
     SPDX-FileCopyrightText: 2018 Alex Nemeth <alex.nemeth329@gmail.com>
 
-    SPDX-FileCopyrightText: 2026 Plasma M3 contributors
+    SPDX-FileCopyrightText: 2026 Material Glass contributors
 
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Plasma M3 Liquid Glass: a fork of KWin's blur effect (KWin 6.6.7, src/plugins/blur)
+    Material Glass Liquid Glass: a fork of KWin's blur effect (KWin 6.6.7, src/plugins/blur)
     that adds glass layers 1-2 on top of the dual Kawase blur:
       - a lens: near the edge of the blurred shape the background is refracted,
       - chromatic dispersion: red/green/blue refract by slightly different amounts,

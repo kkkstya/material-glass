@@ -1,11 +1,11 @@
 {
     "KPlugin": {
-        "Authors": [{ "Name": "Plasma M3 contributors" }],
+        "Authors": [{ "Name": "Material Glass contributors" }],
         "Category": "Appearance",
-        "Description": "Liquid Glass for Plasma M3: blur with a refracting lens, chromatic dispersion and edge light. Disable the built-in Blur effect when using it.",
+        "Description": "Liquid Glass for Material Glass: blur with a refracting lens, chromatic dispersion and edge light. Disable the built-in Blur effect when using it.",
         "EnabledByDefault": false,
         "License": "GPL-3.0-or-later",
-        "Name": "Liquid Glass (Plasma M3)"
+        "Name": "Liquid Glass (Material Glass)"
     },
     "org.kde.kwin.effect": {
         "enabledByDefaultMethod": false

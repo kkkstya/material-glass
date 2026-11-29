@@ -1,5 +1,5 @@
 /*
-    SPDX-FileCopyrightText: 2026 Plasma M3 contributors
+    SPDX-FileCopyrightText: 2026 Material Glass contributors
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 
@@ -12,7 +12,7 @@
 #include <QPainter>
 #include <QPainterPath>
 
-namespace PlasmaM3
+namespace MaterialGlass
 {
 
 using KDecoration3::DecorationButtonType;
@@ -206,4 +206,4 @@ void Button::paintGlyph(QPainter *painter, const QRectF &box) const
     }
 }
 
-} // namespace PlasmaM3
+} // namespace MaterialGlass

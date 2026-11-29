@@ -1,4 +1,4 @@
-"""Generate the Plasma styles (desktop themes) "plasma-m3-light" and "plasma-m3-dark" as plain SVG files.
+"""Generate the Plasma styles (desktop themes) "material-glass-light" and "material-glass-dark" as plain SVG files.
 
 Plasma draws panels, popups and tooltips with FrameSvg: a 9-slice frame made of
 named elements (topleft, top, ..., center) plus optional prefixes ("mask-",
@@ -408,13 +408,13 @@ THEMES = {
 def _metadata(theme: str) -> dict:
     return {
         "KPlugin": {
-            "Authors": [{"Name": "Plasma M3 contributors"}],
+            "Authors": [{"Name": "Material Glass contributors"}],
             "Category": "",
             "Description": f"Material Design 3 Expressive with Liquid Glass and Gemini colors ({theme.lower()})",
             "EnabledByDefault": True,
-            "Id": f"plasma-m3-{theme.lower()}",
+            "Id": f"material-glass-{theme.lower()}",
             "License": "GPL-3.0-or-later",
-            "Name": f"Plasma M3 {theme}",
+            "Name": f"Material Glass {theme}",
             "Version": "0.2.0",
             "Website": "",
         },
@@ -439,11 +439,11 @@ enabled=false
 
 
 def write_desktoptheme(schemes: dict, color_tokens: dict, shape_tokens: dict, out_root: Path) -> list[Path]:
-    """Write plasma-m3-light and plasma-m3-dark into out_root (plasma/desktoptheme)."""
+    """Write material-glass-light and material-glass-dark into out_root (plasma/desktoptheme)."""
     written: list[Path] = []
     for theme, t in THEMES.items():
         scheme = schemes[t["scheme"]]
-        out_dir = out_root / f"plasma-m3-{theme.lower()}"
+        out_dir = out_root / f"material-glass-{theme.lower()}"
 
         def emit(rel: str, frames: list[Frame]) -> None:
             doc = SvgDoc(gradient_colors=scheme["gradient"], colors=scheme)

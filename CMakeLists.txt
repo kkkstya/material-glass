@@ -1,8 +1,8 @@
-# Plasma M3: native components (C++).
+# Material Glass: native components (C++).
 #
 #   kwin/glass        Liquid Glass KWin effect        (needs kwin-dev)
 #   kwin/decoration   window decoration (KDecoration3)
-#   style/widgets     PlasmaM3 widget style (QProxyStyle over Breeze)
+#   style/widgets     MaterialGlass widget style (QProxyStyle over Breeze)
 #
 # Build and install per-user:
 #   cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=$HOME/.local
@@ -11,7 +11,7 @@
 # (install.sh --native writes that into ~/.config/plasma-workspace/env/).
 
 cmake_minimum_required(VERSION 3.22)
-project(plasma-m3 VERSION 0.1.0 LANGUAGES CXX)
+project(material-glass VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

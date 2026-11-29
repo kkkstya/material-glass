@@ -1,5 +1,5 @@
 /*
-    Plasma M3 lock screen UI, restyled from the Breeze lock screen.
+    Material Glass lock screen UI, restyled from the Breeze lock screen.
 
     Context properties provided by kscreenlocker_greet: authenticator, wallpaper,
     kscreenlocker_userName, kscreenlocker_userImage, config (optional).

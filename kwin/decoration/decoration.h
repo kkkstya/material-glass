@@ -1,12 +1,12 @@
 /*
-    SPDX-FileCopyrightText: 2026 Plasma M3 contributors
+    SPDX-FileCopyrightText: 2026 Material Glass contributors
     SPDX-License-Identifier: GPL-3.0-or-later
 
-    Plasma M3 window decoration (KDecoration3).
+    Material Glass window decoration (KDecoration3).
 
     Project decision (M3 has no window title bars):
       - the title bar merges with the window's toolbar: same "surface container"
-        color (the [WM] colors of the Plasma M3 color scheme), no separator line;
+        color (the [WM] colors of the Material Glass color scheme), no separator line;
       - window buttons are round tonal M3 icon buttons on the right;
       - corners use the M3 "medium" radius (12dp) on all four sides. KWin clips the
         whole window to Decoration::borderRadius(), including the bottom corners
@@ -25,7 +25,7 @@
 
 #include <memory>
 
-namespace PlasmaM3
+namespace MaterialGlass
 {
 
 class Decoration : public KDecoration3::Decoration
@@ -62,4 +62,4 @@ private:
     std::unique_ptr<KDecoration3::DecorationButtonGroup> m_rightButtons;
 };
 
-} // namespace PlasmaM3
+} // namespace MaterialGlass

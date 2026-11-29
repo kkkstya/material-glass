@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Material Glass contributors" }],
+        "Description": "Material Design 3 window decoration: merged title bar, round tonal buttons, rounded corners",
+        "Id": "materialglass",
+        "License": "GPL-3.0-or-later",
+        "Name": "Material Glass"
+    },
+    "org.kde.kdecoration3": {
+        "blur": false,
+        "kcmodule": false,
+        "recommendedBorderSize": "None"
+    }
+}

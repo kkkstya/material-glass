@@ -1,6 +1,6 @@
 /*
     SPDX-FileCopyrightText: 2021 Vlad Zahorodnii <vlad.zahorodnii@kde.org>
-    SPDX-FileCopyrightText: 2026 Plasma M3 contributors
+    SPDX-FileCopyrightText: 2026 Material Glass contributors
 
     SPDX-License-Identifier: GPL-2.0-or-later
 */

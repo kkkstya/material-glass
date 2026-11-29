@@ -1,5 +1,5 @@
 {
-  "$comment": "Plasma M3 color tokens. Seeds are turned into M3 tonal palettes (HCT) by tools/build.py. Edit this file, then run `tools/build.py`.",
+  "$comment": "Material Glass color tokens. Seeds are turned into M3 tonal palettes (HCT) by tools/build.py. Edit this file, then run `tools/build.py`.",
 
   "seeds": {
     "blue":   "#4285F4",

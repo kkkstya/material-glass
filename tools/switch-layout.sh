@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# switch-layout.sh - switch Plasma M3 panel layouts live without touching desktop widgets.
+# switch-layout.sh - switch Material Glass panel layouts live without touching desktop widgets.
 #
 # Usage:
 #   ./tools/switch-layout.sh islands   # top-center Dynamic Island + bottom dock (both dodgewindows)
@@ -78,7 +78,7 @@ if (MODE === "islands") {
     apps.lengthMode = "fit";
     apps.alignment = "center";
     apps.hiding = "dodgewindows";
-    apps.addWidget("plasmam3.launcher");
+    apps.addWidget("materialglass.launcher");
     configureTasks(apps.addWidget("org.kde.plasma.icontasks"));
 
     const status = new Panel;
@@ -89,9 +89,9 @@ if (MODE === "islands") {
     status.alignment = "center";
     status.hiding = "dodgewindows";
     configureTray(status.addWidget("org.kde.plasma.systemtray"));
-    status.addWidget("plasmam3.divider");
-    status.addWidget("plasmam3.quicksettings");
-    status.addWidget("plasmam3.divider");
+    status.addWidget("materialglass.divider");
+    status.addWidget("materialglass.quicksettings");
+    status.addWidget("materialglass.divider");
     configureClock(status.addWidget("org.kde.plasma.digitalclock"));
 } else if (MODE === "shelf") {
     // Single unified always-on bottom island (ChromeOS / M3 Shelf).
@@ -102,18 +102,18 @@ if (MODE === "islands") {
     shelf.lengthMode = "fill";
     shelf.alignment = "center";
     shelf.hiding = "none";
-    shelf.addWidget("plasmam3.launcher");
+    shelf.addWidget("materialglass.launcher");
     configureTasks(shelf.addWidget("org.kde.plasma.icontasks"));
     shelf.addWidget("org.kde.plasma.panelspacer");
     configureTray(shelf.addWidget("org.kde.plasma.systemtray"));
-    shelf.addWidget("plasmam3.divider");
-    shelf.addWidget("plasmam3.quicksettings");
-    shelf.addWidget("plasmam3.divider");
+    shelf.addWidget("materialglass.divider");
+    shelf.addWidget("materialglass.quicksettings");
+    shelf.addWidget("materialglass.divider");
     configureClock(shelf.addWidget("org.kde.plasma.digitalclock"));
 }
 EOF
 )"
 
-kwriteconfig6 --file plasma-m3rc --group Layout --key mode "$MODE" 2>/dev/null || true
+kwriteconfig6 --file material-glassrc --group Layout --key mode "$MODE" 2>/dev/null || true
 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$JS"
-echo "Applied Plasma M3 panel layout: $MODE (desktop widgets preserved)."
+echo "Applied Material Glass panel layout: $MODE (desktop widgets preserved)."

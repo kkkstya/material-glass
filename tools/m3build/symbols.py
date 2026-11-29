@@ -21,7 +21,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
-FONT = Path.home() / ".local/share/fonts/plasma-m3/MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf"
+FONT = Path.home() / ".local/share/fonts/material-glass/MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf"
 
 # Every symbol referenced by QML in plasma/, sddm/ and style/qqc2 (keep sorted).
 NAMES = sorted({

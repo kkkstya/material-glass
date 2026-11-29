@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh - per-user installer for Plasma M3.
+# install.sh - per-user installer for Material Glass.
 #
 # Installs into ~/.local (nothing system-wide, no sudo):
 #   color schemes, the Plasma style, the plasmoids, the Global Themes and the icon theme.
@@ -19,7 +19,7 @@
 #                                    sets Google Sans as KDE font when it is installed
 #   ./install.sh --apply light --layout
 #                                    apply it AND replace your panels with the
-#                                    two Plasma M3 islands (your current panel
+#                                    two Material Glass islands (your current panel
 #                                    layout is lost)
 #   ./install.sh --switch-layout islands|shelf
 #                                    switch panel layout live without resetting
@@ -33,17 +33,17 @@ DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 STAGE="$ROOT/build/stage"
 ENV_DIR="$HOME/.config/plasma-workspace/env"
 PLASMOIDS=(
-  plasmam3.launcher
-  plasmam3.quicksettings
-  plasmam3.divider
-  plasmam3.clock
-  plasmam3.media
-  plasmam3.ataglance
-  plasmam3.sysmonitor
-  plasmam3.calendar
+  materialglass.launcher
+  materialglass.quicksettings
+  materialglass.divider
+  materialglass.clock
+  materialglass.media
+  materialglass.ataglance
+  materialglass.sysmonitor
+  materialglass.calendar
 )
-STYLES=(plasma-m3-light plasma-m3-dark)
-LNF=(plasmam3.dark.desktop plasmam3.light.desktop)
+STYLES=(material-glass-light material-glass-dark)
+LNF=(materialglass.dark.desktop materialglass.light.desktop)
 
 fonts=0 apply="" layout=0 switch_layout="" uninstall=0 gtk="" qqc2=0 native=0 glass=0 blur=0 sddm=0
 need_value() {
@@ -77,20 +77,20 @@ if [[ $uninstall -eq 1 ]]; then
   for id in "${PLASMOIDS[@]}"; do
     kpackagetool6 --type Plasma/Applet --remove "$id" >/dev/null 2>&1 || true
   done
-  for id in "${STYLES[@]}" plasma-m3; do rm -rf "$DATA/plasma/desktoptheme/$id"; done
-  rm -rf "$DATA/icons/plasma-m3"
+  for id in "${STYLES[@]}" material-glass; do rm -rf "$DATA/plasma/desktoptheme/$id"; done
+  rm -rf "$DATA/icons/material-glass"
   for id in "${LNF[@]}"; do rm -rf "$DATA/plasma/look-and-feel/$id"; done
-  rm -f "$DATA/color-schemes/PlasmaM3Dark.colors" "$DATA/color-schemes/PlasmaM3Light.colors"
+  rm -f "$DATA/color-schemes/MaterialGlassDark.colors" "$DATA/color-schemes/MaterialGlassLight.colors"
   "$ROOT/tools/install-gtk.sh" --uninstall >/dev/null 2>&1 || true
   "$ROOT/tools/install-qqc2.sh" --uninstall >/dev/null 2>&1 || true
   if [[ -f "$ROOT/build/native/install_manifest.txt" ]]; then
     xargs -d '\n' rm -f < "$ROOT/build/native/install_manifest.txt"
   fi
-  rm -f "$ENV_DIR/plasma-m3-native.sh"
-  kwriteconfig6 --file kwinrc --group Plugins --key plasmam3_glassEnabled false
+  rm -f "$ENV_DIR/material-glass-native.sh"
+  kwriteconfig6 --file kwinrc --group Plugins --key materialglass_glassEnabled false
   kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
   qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
-  echo "Plasma M3 removed (KWin Blur is enabled again). Fonts stay; remove them with tools/install-fonts.sh --uninstall."
+  echo "Material Glass removed (KWin Blur is enabled again). Fonts stay; remove them with tools/install-fonts.sh --uninstall."
   exit 0
 fi
 
@@ -100,17 +100,17 @@ cp "$ROOT"/color-schemes/*.colors "$DATA/color-schemes/"
 
 echo "Plasma styles"
 mkdir -p "$DATA/plasma/desktoptheme"
-rm -rf "$DATA/plasma/desktoptheme/plasma-m3"   # single theme of earlier versions
+rm -rf "$DATA/plasma/desktoptheme/material-glass"   # single theme of earlier versions
 for id in "${STYLES[@]}"; do
   rm -rf "$DATA/plasma/desktoptheme/$id"
   cp -r "$ROOT/plasma/desktoptheme/$id" "$DATA/plasma/desktoptheme/"
 done
-rm -f "${XDG_CACHE_HOME:-$HOME/.cache}"/plasma_theme_plasma-m3*.kcache
+rm -f "${XDG_CACHE_HOME:-$HOME/.cache}"/plasma_theme_material-glass*.kcache
 
 echo "Icon theme"
 mkdir -p "$DATA/icons"
-rm -rf "$DATA/icons/plasma-m3"
-cp -a "$ROOT/icons/plasma-m3" "$DATA/icons/plasma-m3"   # -a keeps the -symbolic symlinks
+rm -rf "$DATA/icons/material-glass"
+cp -a "$ROOT/icons/material-glass" "$DATA/icons/material-glass"   # -a keeps the -symbolic symlinks
 rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/icon-cache.kcache"
 
 echo "Plasmoids"
@@ -135,8 +135,8 @@ for id in "${LNF[@]}"; do
   cp -r "$ROOT/plasma/look-and-feel/$id" "$DATA/plasma/look-and-feel/"
 done
 
-mkdir -p "$DATA/plasma-m3"
-install -m 755 "$ROOT/tools/switch-layout.sh" "$DATA/plasma-m3/switch-layout.sh"
+mkdir -p "$DATA/material-glass"
+install -m 755 "$ROOT/tools/switch-layout.sh" "$DATA/material-glass/switch-layout.sh"
 
 set_kde_fonts() {
   kwriteconfig6 --file kdeglobals --group General --key font "Google Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
@@ -171,8 +171,8 @@ if [[ $native -eq 1 ]]; then
   # Make Plasma, KWin and Qt find plugins installed under ~/.local at the next login.
   plugindirs="$(grep '/plugins/' "$ROOT/build/native/install_manifest.txt" | awk -F'/plugins/' '{print $1 "/plugins"}' | sort -u | paste -sd: -)"
   mkdir -p "$ENV_DIR"
-  cat > "$ENV_DIR/plasma-m3-native.sh" <<EOF
-# Written by plasma-m3/install.sh --native
+  cat > "$ENV_DIR/material-glass-native.sh" <<EOF
+# Written by material-glass/install.sh --native
 export QT_PLUGIN_PATH="$plugindirs\${QT_PLUGIN_PATH:+:\$QT_PLUGIN_PATH}"
 EOF
   echo "  Plugins in $plugindirs; log out and back in to load them."
@@ -181,32 +181,32 @@ fi
 # Liquid Glass and KWin Blur both provide the blur protocol: exactly one must be on.
 # Switch only when KWin can load our plugin, otherwise the desktop loses all blur.
 if [[ $glass -eq 1 ]]; then
-  glass_plugin="$(grep -s -m1 'kwin/effects/plugins/plasmam3_glass.so' "$ROOT/build/native/install_manifest.txt" || true)"
+  glass_plugin="$(grep -s -m1 'kwin/effects/plugins/materialglass_glass.so' "$ROOT/build/native/install_manifest.txt" || true)"
   if [[ -z "$glass_plugin" || ! -f "$glass_plugin" ]]; then
     echo "Liquid Glass is not installed: run ./install.sh --native, log out and back in, then --glass." >&2
     exit 1
   fi
-  if ! qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.listOfEffects 2>/dev/null | grep -qx plasmam3_glass; then
-    echo "KWin does not see plasmam3_glass yet (QT_PLUGIN_PATH is read at login). Log out and back in, then run --glass again." >&2
+  if ! qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.listOfEffects 2>/dev/null | grep -qx materialglass_glass; then
+    echo "KWin does not see materialglass_glass yet (QT_PLUGIN_PATH is read at login). Log out and back in, then run --glass again." >&2
     exit 1
   fi
-  echo "Liquid Glass: disabling KWin Blur, enabling plasmam3_glass"
+  echo "Liquid Glass: disabling KWin Blur, enabling materialglass_glass"
   kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled false
-  kwriteconfig6 --file kwinrc --group Plugins --key plasmam3_glassEnabled true
+  kwriteconfig6 --file kwinrc --group Plugins --key materialglass_glassEnabled true
   qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
 fi
 
 if [[ $blur -eq 1 ]]; then
-  echo "KWin Blur: enabling Blur, disabling plasmam3_glass"
-  kwriteconfig6 --file kwinrc --group Plugins --key plasmam3_glassEnabled false
+  echo "KWin Blur: enabling Blur, disabling materialglass_glass"
+  kwriteconfig6 --file kwinrc --group Plugins --key materialglass_glassEnabled false
   kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
   qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
 fi
 
 if [[ -n "$apply" ]]; then
-  id="plasmam3.$apply.desktop"
+  id="materialglass.$apply.desktop"
   # Ensure user-installed Qt/Plasma/KWin plugins are on QT_PLUGIN_PATH in-process
-  # before plasma-apply-lookandfeel validates widgetStyle=PlasmaM3.
+  # before plasma-apply-lookandfeel validates widgetStyle=MaterialGlass.
   plugin_candidates=(
     "$HOME/.local/lib/x86_64-linux-gnu/plugins"
     "$HOME/.local/lib64/plugins"
@@ -217,15 +217,15 @@ if [[ -n "$apply" ]]; then
       [[ -n "$mdir" ]] && plugin_candidates+=("$mdir")
     done < <(grep '/plugins/' "$ROOT/build/native/install_manifest.txt" | awk -F'/plugins/' '{print $1 "/plugins"}' | sort -u)
   fi
-  has_plasmam3_style=0
+  has_materialglass_style=0
   for pdir in "${plugin_candidates[@]}"; do
     if [[ -d "$pdir" ]]; then
       case ":${QT_PLUGIN_PATH:-}:" in
         *":$pdir:"*) ;;
         *) QT_PLUGIN_PATH="$pdir${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}" ;;
       esac
-      if [[ -f "$pdir/styles/plasmam3.so" ]]; then
-        has_plasmam3_style=1
+      if [[ -f "$pdir/styles/materialglass.so" ]]; then
+        has_materialglass_style=1
       fi
     fi
   done
@@ -246,20 +246,20 @@ if [[ -n "$apply" ]]; then
     echo "Applying $id (panels unchanged)"
     plasma-apply-lookandfeel --apply "$id"
   fi
-  if [[ $has_plasmam3_style -eq 1 ]]; then
+  if [[ $has_materialglass_style -eq 1 ]]; then
     current_style="$(kreadconfig6 --file kdeglobals --group KDE --key widgetStyle || true)"
-    if [[ "$current_style" != "PlasmaM3" ]]; then
-      kwriteconfig6 --file "${XDG_CONFIG_HOME:-$HOME/.config}/kdedefaults/kdeglobals" --group KDE --key widgetStyle PlasmaM3
+    if [[ "$current_style" != "MaterialGlass" ]]; then
+      kwriteconfig6 --file "${XDG_CONFIG_HOME:-$HOME/.config}/kdedefaults/kdeglobals" --group KDE --key widgetStyle MaterialGlass
       current_style="$(kreadconfig6 --file kdeglobals --group KDE --key widgetStyle || true)"
-      if [[ "$current_style" != "PlasmaM3" ]]; then
-        kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle PlasmaM3
+      if [[ "$current_style" != "MaterialGlass" ]]; then
+        kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle MaterialGlass
         current_style="$(kreadconfig6 --file kdeglobals --group KDE --key widgetStyle || true)"
       fi
     fi
-    if [[ "$current_style" != "PlasmaM3" ]]; then
-      echo "Warning: widgetStyle is '$current_style' instead of 'PlasmaM3'" >&2
+    if [[ "$current_style" != "MaterialGlass" ]]; then
+      echo "Warning: widgetStyle is '$current_style' instead of 'MaterialGlass'" >&2
     else
-      echo "Widget style: PlasmaM3"
+      echo "Widget style: MaterialGlass"
     fi
   fi
 fi
@@ -268,11 +268,11 @@ if [[ $sddm -eq 1 ]]; then
   cat <<EOF
 
 Login screen (SDDM) - run these yourself, they need root:
-  sudo cp -r "$ROOT/sddm/plasma-m3" /usr/share/sddm/themes/plasma-m3
+  sudo cp -r "$ROOT/sddm/material-glass" /usr/share/sddm/themes/material-glass
   sudo mkdir -p /etc/sddm.conf.d
-  printf '[Theme]\nCurrent=plasma-m3\n' | sudo tee /etc/sddm.conf.d/10-plasma-m3.conf
-  sudo mkdir -p /usr/local/share/fonts/plasma-m3
-  sudo cp ~/.local/share/fonts/plasma-m3/*.ttf /usr/local/share/fonts/plasma-m3/
+  printf '[Theme]\nCurrent=material-glass\n' | sudo tee /etc/sddm.conf.d/10-material-glass.conf
+  sudo mkdir -p /usr/local/share/fonts/material-glass
+  sudo cp ~/.local/share/fonts/material-glass/*.ttf /usr/local/share/fonts/material-glass/
   sudo fc-cache -f
 EOF
 fi

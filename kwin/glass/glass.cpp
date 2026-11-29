@@ -3,11 +3,11 @@
     SPDX-FileCopyrightText: 2011 Philipp Knechtges <philipp-dev@knechtges.com>
     SPDX-FileCopyrightText: 2018 Alex Nemeth <alex.nemeth329@gmail.com>
 
-    SPDX-FileCopyrightText: 2026 Plasma M3 contributors
+    SPDX-FileCopyrightText: 2026 Material Glass contributors
 
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Plasma M3 Liquid Glass. Fork of KWin's blur effect (KWin 6.6.7); see glass.h for what changed.
+    Material Glass Liquid Glass. Fork of KWin's blur effect (KWin 6.6.7); see glass.h for what changed.
 */
 
 #include "glass.h"
@@ -48,7 +48,7 @@
 
 #include <KDecoration3/Decoration>
 
-Q_LOGGING_CATEGORY(KWIN_M3GLASS, "kwin_effect_plasmam3_glass", QtWarningMsg)
+Q_LOGGING_CATEGORY(KWIN_M3GLASS, "kwin_effect_materialglass_glass", QtWarningMsg)
 
 static void ensureResources()
 {
@@ -101,8 +101,8 @@ GlassEffect::GlassEffect()
     ensureResources();
 
     m_glassPass.shader = ShaderManager::instance()->generateShaderFromFile(ShaderTrait::MapTexture,
-                                                                           QStringLiteral(":/effects/plasmam3glass/shaders/glass.vert"),
-                                                                           QStringLiteral(":/effects/plasmam3glass/shaders/glass.frag"));
+                                                                           QStringLiteral(":/effects/materialglassglass/shaders/glass.vert"),
+                                                                           QStringLiteral(":/effects/materialglassglass/shaders/glass.frag"));
     if (!m_glassPass.shader) {
         qCWarning(KWIN_M3GLASS) << "Failed to load the glass pass shader";
         return;
@@ -123,8 +123,8 @@ GlassEffect::GlassEffect()
     }
 
     m_downsamplePass.shader = ShaderManager::instance()->generateShaderFromFile(ShaderTrait::MapTexture,
-                                                                                QStringLiteral(":/effects/plasmam3glass/shaders/vertex.vert"),
-                                                                                QStringLiteral(":/effects/plasmam3glass/shaders/downsample.frag"));
+                                                                                QStringLiteral(":/effects/materialglassglass/shaders/vertex.vert"),
+                                                                                QStringLiteral(":/effects/materialglassglass/shaders/downsample.frag"));
     if (!m_downsamplePass.shader) {
         qCWarning(KWIN_M3GLASS) << "Failed to load downsampling pass shader";
         return;
@@ -135,8 +135,8 @@ GlassEffect::GlassEffect()
     }
 
     m_upsamplePass.shader = ShaderManager::instance()->generateShaderFromFile(ShaderTrait::MapTexture,
-                                                                              QStringLiteral(":/effects/plasmam3glass/shaders/vertex.vert"),
-                                                                              QStringLiteral(":/effects/plasmam3glass/shaders/upsample.frag"));
+                                                                              QStringLiteral(":/effects/materialglassglass/shaders/vertex.vert"),
+                                                                              QStringLiteral(":/effects/materialglassglass/shaders/upsample.frag"));
     if (!m_upsamplePass.shader) {
         qCWarning(KWIN_M3GLASS) << "Failed to load upsampling pass shader";
         return;
@@ -147,8 +147,8 @@ GlassEffect::GlassEffect()
     }
 
     m_noisePass.shader = ShaderManager::instance()->generateShaderFromFile(ShaderTrait::MapTexture,
-                                                                           QStringLiteral(":/effects/plasmam3glass/shaders/vertex.vert"),
-                                                                           QStringLiteral(":/effects/plasmam3glass/shaders/noise.frag"));
+                                                                           QStringLiteral(":/effects/materialglassglass/shaders/vertex.vert"),
+                                                                           QStringLiteral(":/effects/materialglassglass/shaders/noise.frag"));
     if (!m_noisePass.shader) {
         qCWarning(KWIN_M3GLASS) << "Failed to load noise pass shader";
         return;
@@ -861,7 +861,7 @@ void GlassEffect::blur(const RenderTarget &renderTarget, const RenderViewport &v
     const float modulation = opacity * opacity;
 
     // The glass pass: the last Kawase upsample, refracted by a lens along the edge of the shape,
-    // with chromatic dispersion and a soft edge light (Plasma M3, replaces KWin's two on-screen passes).
+    // with chromatic dispersion and a soft edge light (Material Glass, replaces KWin's two on-screen passes).
     {
         ShaderManager::instance()->pushShader(m_glassPass.shader.get());
 

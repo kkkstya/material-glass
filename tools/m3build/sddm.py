@@ -23,8 +23,8 @@ PATCHES = [
 
 
 def write_sddm(root: Path) -> list[Path]:
-    """Copy and patch the shared components into `root`/sddm/plasma-m3/components/m3."""
-    target = root / "sddm" / "plasma-m3" / "components" / "m3"
+    """Copy and patch the shared components into `root`/sddm/material-glass/components/m3."""
+    target = root / "sddm" / "material-glass" / "components" / "m3"
     target.mkdir(parents=True, exist_ok=True)
     written = []
     for source in sorted(SHARED.glob("*.qml")):

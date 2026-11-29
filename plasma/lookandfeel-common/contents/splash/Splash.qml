@@ -1,5 +1,5 @@
 /*
-    Plasma M3 splash screen.
+    Material Glass splash screen.
 
     Contract (ksplashqml): root item with an integer `stage` property that
     the splash process advances from 1 to 6 while the session starts.
@@ -103,7 +103,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: disc.bottom
             anchors.topMargin: 32
-            text: "Plasma M3"
+            text: "Material Glass"
             color: root.c.onSurface
             font.family: m3.type.brand
             font.pixelSize: m3.type.headlineMedium.size

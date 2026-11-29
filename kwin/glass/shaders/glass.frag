@@ -1,6 +1,6 @@
 #extension GL_OES_standard_derivatives : enable
 
-// Plasma M3 Liquid Glass, final on-screen pass (legacy GLSL / GLES 2).
+// Material Glass Liquid Glass, final on-screen pass (legacy GLSL / GLES 2).
 // Same algorithm as glass_core.frag; see that file for the description.
 
 #include "sdf.glsl"

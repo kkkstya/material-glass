@@ -1,6 +1,6 @@
-# Plasma M3 - QtQuick Controls 2 style
+# Material Glass - QtQuick Controls 2 style
 
-`org.kde.plasmam3` restyles QML-drawn controls (Kirigami apps, System Settings,
+`org.kde.materialglass` restyles QML-drawn controls (Kirigami apps, System Settings,
 Discover, ...) in Material 3 Expressive. It is pure QML, no C++.
 
 Overridden: Button, ToolButton, CheckBox, RadioButton, Switch, TextField, Slider,
@@ -22,14 +22,14 @@ Light/dark follows `Kirigami.Theme.backgroundColor`.
 
 ## Enable
 
-    tools/install-qqc2.sh            # copies to ~/.local/lib/qt6/qml/org/kde/plasmam3
+    tools/install-qqc2.sh            # copies to ~/.local/lib/qt6/qml/org/kde/materialglass
     tools/install-qqc2.sh --uninstall
 
-The script writes `~/.config/plasma-workspace/env/plasma-m3.sh` exporting
-`QT_QUICK_CONTROLS_STYLE=org.kde.plasmam3` and `QML_IMPORT_PATH`/`QML2_IMPORT_PATH`
+The script writes `~/.config/plasma-workspace/env/material-glass.sh` exporting
+`QT_QUICK_CONTROLS_STYLE=org.kde.materialglass` and `QML_IMPORT_PATH`/`QML2_IMPORT_PATH`
 (`~/.local/lib/qt6/qml`). Log out and in. To try one app first:
 
-    QT_QUICK_CONTROLS_STYLE=org.kde.plasmam3 QML_IMPORT_PATH=~/.local/lib/qt6/qml systemsettings
+    QT_QUICK_CONTROLS_STYLE=org.kde.materialglass QML_IMPORT_PATH=~/.local/lib/qt6/qml systemsettings
 
 ## Caveats
 
@@ -40,4 +40,4 @@ The script writes `~/.config/plasma-workspace/env/plasma-m3.sh` exporting
   style is configured, so the env var wins. Apps that call `QQuickStyle::setStyle()`
   unconditionally, or that ship a `qtquickcontrols2.conf`, ignore it.
 - Plasma Shell/plasmoids use their own Plasma style and are unaffected.
-- Widget controls (QStyle) are not touched; that is the separate `PlasmaM3` QStyle.
+- Widget controls (QStyle) are not touched; that is the separate `MaterialGlass` QStyle.

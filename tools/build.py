@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Plasma M3 build: regenerate every generated file from tokens/*.json.
+"""Material Glass build: regenerate every generated file from tokens/*.json.
 
 Outputs (committed to the repository, so installing needs no Python):
   tokens/generated/scheme.json          resolved M3 color roles, light and dark
-  color-schemes/PlasmaM3{Dark,Light}.colors
+  color-schemes/MaterialGlass{Dark,Light}.colors
   plasma/shared/m3/Tokens.qml           tokens for QML plasmoids
   plasma/shared/m3/symbols/             Material Symbols used by QML, as SVG
-  plasma/desktoptheme/plasma-m3-*/      Plasma styles (light, dark)
-  plasma/look-and-feel/plasmam3.*       Global Theme packages (dark, light)
-  sddm/plasma-m3/components/m3/         SDDM copy of the shared QML components
-  style/qqc2/org/kde/plasmam3/m3/       QQC2 style copy of Tokens.qml
+  plasma/desktoptheme/material-glass-*/      Plasma styles (light, dark)
+  plasma/look-and-feel/materialglass.*       Global Theme packages (dark, light)
+  sddm/material-glass/components/m3/         SDDM copy of the shared QML components
+  style/qqc2/org/kde/materialglass/m3/       QQC2 style copy of Tokens.qml
   gtk/{dark,light}/gtk-{3,4}.0/gtk.css  GTK overrides
-  icons/plasma-m3/                      icon theme (Material Symbols)
+  icons/material-glass/                      icon theme (Material Symbols)
 
 Requires the `materialyoucolor` and `fonttools` packages (see tools/requirements.txt):
   python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
@@ -59,11 +59,11 @@ def main() -> int:
     outputs += write_sddm(ROOT)
     outputs += write_qqc2(ROOT)
     outputs += write_gtk(schemes, shape_tokens, ROOT / "gtk")
-    icons = write_icons(schemes, ROOT / "icons" / "plasma-m3")
+    icons = write_icons(schemes, ROOT / "icons" / "material-glass")
 
     for path in outputs:
         print("wrote", path.relative_to(ROOT))
-    print(f"wrote {len(icons)} files under icons/plasma-m3")
+    print(f"wrote {len(icons)} files under icons/material-glass")
     return 0
 
 

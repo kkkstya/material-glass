@@ -1,5 +1,5 @@
 /*
-    SPDX-FileCopyrightText: 2026 Plasma M3 contributors
+    SPDX-FileCopyrightText: 2026 Material Glass contributors
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 
@@ -17,9 +17,9 @@
 #include <QPainter>
 #include <QPainterPath>
 
-K_PLUGIN_FACTORY_WITH_JSON(PlasmaM3DecorationFactory, "plasmam3.json", registerPlugin<PlasmaM3::Decoration>();)
+K_PLUGIN_FACTORY_WITH_JSON(MaterialGlassDecorationFactory, "materialglass.json", registerPlugin<MaterialGlass::Decoration>();)
 
-namespace PlasmaM3
+namespace MaterialGlass
 {
 
 namespace
@@ -178,7 +178,7 @@ QColor Decoration::foregroundColor() const
 
 QColor Decoration::containerColor() const
 {
-    // Plasma M3 maps KDE's Button background to M3 "surface container highest".
+    // Material Glass maps KDE's Button background to M3 "surface container highest".
     return window()->palette().color(QPalette::Button);
 }
 
@@ -219,6 +219,6 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
     m_rightButtons->paint(painter, repaintArea);
 }
 
-} // namespace PlasmaM3
+} // namespace MaterialGlass
 
 #include "decoration.moc"
