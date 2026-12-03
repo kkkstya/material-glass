@@ -35,6 +35,7 @@ PlasmoidItem {
         id: launcher
         tokens: m3
         appletInterface: root
+        appletId: root.Plasmoid.id
         open: root.expanded
         Layout.minimumWidth: 480
         Layout.preferredWidth: implicitWidth

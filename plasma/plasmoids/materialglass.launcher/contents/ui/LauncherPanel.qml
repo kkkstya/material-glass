@@ -11,6 +11,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.coreaddons as KCoreAddons
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.private.kicker as Kicker
 import "m3" as M3
 
@@ -19,6 +20,7 @@ FocusScope {
 
     required property M3.Tokens tokens
     required property var appletInterface
+    property int appletId: 0
     property bool open: false
 
     signal launched()
@@ -36,7 +38,7 @@ FocusScope {
 
     readonly property var activeGridModel: {
         if (activeTab === "pinned")
-            return favoritesModel;
+            return favModel;
         if (activeTab === "recent")
             return recentAppsModel;
         if (categoryIndex >= 0 && categoryIndex < categories.length)
@@ -50,9 +52,9 @@ FocusScope {
     function reset() {
         rebuildCategories();
         search.clear();
-        if (activeTab === "pinned" && favoritesModel.count === 0)
+        if (activeTab === "pinned" && favModel.count === 0)
             activeTab = "all";
-        grid.currentIndex = 0;
+        grid.currentIndex = -1;
         grid.positionViewAtBeginning();
         search.forceActiveFocus();
     }
@@ -73,10 +75,63 @@ FocusScope {
     function toggleFavorite(favId) {
         if (!favId || favId.length === 0)
             return;
-        if (favoritesModel.isFavorite(favId))
-            favoritesModel.removeFavorite(favId);
+        if (favModel.isFavorite(favId))
+            favModel.removeFavorite(favId);
         else
-            favoritesModel.addFavorite(favId);
+            favModel.addFavorite(favId);
+    }
+
+    function openContextMenu(parentItem, x, y, targetModel, index, favId, actionList) {
+        const items = [];
+        let hasFavAction = false;
+        if (actionList && actionList.length > 0) {
+            for (let i = 0; i < actionList.length; ++i) {
+                const a = actionList[i];
+                if (!a)
+                    continue;
+                if (a.type === "separator") {
+                    items.push({ text: "", icon: "", separator: true, section: false, actionId: "", actionArgument: null });
+                } else if (a.type === "title") {
+                    items.push({ text: a.text || "", icon: "", separator: false, section: true, actionId: "", actionArgument: null });
+                } else {
+                    const aid = String(a.actionId || "");
+                    if (aid === "addToFavorites" || aid === "removeFromFavorites"
+                            || aid === "addFavorite" || aid === "removeFavorite") {
+                        hasFavAction = true;
+                    }
+                    items.push({
+                        text: a.text || "",
+                        icon: a.icon || "",
+                        separator: false,
+                        section: false,
+                        actionId: aid,
+                        actionArgument: a.actionArgument !== undefined ? a.actionArgument : null
+                    });
+                }
+            }
+        }
+        if (!hasFavAction && favId && favId.length > 0) {
+            const pinned = favModel.isFavorite(favId);
+            if (items.length > 0)
+                items.unshift({ text: "", icon: "", separator: true, section: false, actionId: "", actionArgument: null });
+            items.unshift({
+                text: pinned ? i18n("Unpin from Favorites") : i18n("Pin to Favorites"),
+                icon: pinned ? "bookmark-remove" : "bookmark-new",
+                separator: false,
+                section: false,
+                actionId: "__toggleFavorite",
+                actionArgument: null
+            });
+        }
+        if (items.length === 0)
+            return;
+
+        appContextMenu.targetModel = targetModel;
+        appContextMenu.targetIndex = index;
+        appContextMenu.targetFavId = favId || "";
+        appContextMenu.visualParent = parentItem;
+        appContextMenu.model = items;
+        appContextMenu.open(Math.round(x), Math.round(y));
     }
 
     function rebuildCategories() {
@@ -121,9 +176,42 @@ FocusScope {
 
     KCoreAddons.KUser { id: kuser }
 
+    Kicker.DragHelper {
+        id: dragHelper
+        dragIconSize: 48
+    }
+
+    PlasmaExtras.ModelContextMenu {
+        id: appContextMenu
+        placement: PlasmaExtras.Menu.FloatingPopup
+
+        property var targetModel: null
+        property int targetIndex: -1
+        property string targetFavId: ""
+
+        onClicked: item => {
+            if (!item)
+                return;
+            if (item.actionId === "__toggleFavorite") {
+                panel.toggleFavorite(targetFavId);
+                return;
+            }
+            if (targetModel && targetIndex >= 0 && item.actionId) {
+                const closeAfter = targetModel.trigger(targetIndex, item.actionId, item.actionArgument ?? null);
+                if (closeAfter)
+                    panel.launched();
+            }
+        }
+    }
+
     Kicker.KAStatsFavoritesModel {
-        id: favoritesModel
+        id: favModel
         enabled: true
+        Component.onCompleted: {
+            const clientId = "org.kde.plasma.kicker.favorites.instance-"
+                           + (panel.appletId > 0 ? panel.appletId : "materialglass");
+            initForClient(clientId);
+        }
         onCountChanged: {
             if (count > 0 && panel.activeTab === "all" && !panel.open)
                 panel.activeTab = "pinned";
@@ -140,6 +228,7 @@ FocusScope {
         id: flatRootModel
         autoPopulate: true
         appletInterface: panel.appletInterface
+        favoritesModel: favModel
         appNameFormat: 0
         flat: true
         sorted: true
@@ -160,6 +249,7 @@ FocusScope {
         id: categorizedRootModel
         autoPopulate: true
         appletInterface: panel.appletInterface
+        favoritesModel: favModel
         appNameFormat: 0
         flat: false
         sorted: true
@@ -200,7 +290,15 @@ FocusScope {
                 focus: true
                 onAccepted: panel.searching ? panel.launchFromResults(Math.max(0, results.currentIndex))
                                             : panel.launchFromGrid(Math.max(0, grid.currentIndex))
-                onMoveDown: panel.searching ? results.forceActiveFocus() : grid.forceActiveFocus()
+                onMoveDown: {
+                    if (panel.searching) {
+                        results.forceActiveFocus();
+                    } else {
+                        if (grid.currentIndex < 0)
+                            grid.currentIndex = 0;
+                        grid.forceActiveFocus();
+                    }
+                }
             }
         }
 
@@ -283,11 +381,21 @@ FocusScope {
             clip: true
             model: panel.categories
 
+            WheelHandler {
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                onWheel: event => {
+                    const delta = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x;
+                    const maxX = Math.max(0, categoryStrip.contentWidth - categoryStrip.width);
+                    categoryStrip.contentX = Math.max(0, Math.min(maxX, categoryStrip.contentX - delta * 0.5));
+                }
+            }
+
             delegate: Rectangle {
                 required property int index
                 required property var modelData
                 readonly property bool selected: panel.categoryIndex === index
 
+                y: 1
                 height: 32
                 width: chipLabel.implicitWidth + 24
                 radius: height / 2
@@ -389,13 +497,15 @@ FocusScope {
             Layout.fillHeight: true
             clip: true
             model: panel.activeGridModel
-            cellWidth: Math.floor(width / Math.max(1, Math.floor(width / 104)))
-            cellHeight: 112
+            readonly property int columns: Math.max(1, Math.floor(width / 104))
+            cellWidth: width / columns
+            cellHeight: 104
+            currentIndex: -1
             keyNavigationWraps: true
             highlightMoveDuration: 0
-            Keys.onReturnPressed: panel.launchFromGrid(currentIndex)
+            Keys.onReturnPressed: panel.launchFromGrid(Math.max(0, currentIndex))
             Keys.onUpPressed: event => {
-                if (currentIndex < Math.floor(width / cellWidth))
+                if (currentIndex < columns)
                     search.forceActiveFocus();
                 else
                     moveCurrentIndexUp();
@@ -407,8 +517,9 @@ FocusScope {
                 required property var model
                 readonly property string favId: cell.model.favoriteId ?? ""
                 readonly property bool isFav: {
-                    const _sync = favoritesModel.count;
-                    return favId.length > 0 && favoritesModel.isFavorite(favId);
+                    const _syncList = favModel.favorites;
+                    const _syncCount = favModel.count;
+                    return favId.length > 0 && favModel.isFavorite(favId);
                 }
 
                 width: grid.cellWidth
@@ -419,33 +530,40 @@ FocusScope {
                     anchors.margins: 4
                     radius: panel.tokens.shape.large
                     color: panel.tokens.color.onSurface
-                    opacity: cellMouse.pressed ? 0.10
+                    opacity: cellMouse.pressed ? 0.12
                            : (cellMouse.containsMouse || pinMouse.containsMouse
                               || (grid.activeFocus && grid.currentIndex === cell.index)) ? 0.08 : 0
                 }
 
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 8
+                Column {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.leftMargin: 6
+                    anchors.rightMargin: 6
+                    anchors.topMargin: 10
                     spacing: 6
 
                     Kirigami.Icon {
+                        anchors.horizontalCenter: parent.horizontalCenter
                         source: cell.model.decoration
-                        Layout.preferredWidth: 48
-                        Layout.preferredHeight: 48
-                        Layout.alignment: Qt.AlignHCenter
+                        width: 48
+                        height: 48
+                        roundToIconSize: false
+                        smooth: true
                     }
                     Text {
+                        width: parent.width
                         text: cell.model.display
                         color: panel.tokens.color.onSurface
                         font.family: panel.tokens.type.plain
                         font.pixelSize: panel.tokens.type.bodySmall.size
                         horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignTop
                         wrapMode: Text.Wrap
                         maximumLineCount: 2
                         elide: Text.ElideRight
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
+                        lineHeight: 1.15
                     }
                 }
 
@@ -455,10 +573,32 @@ FocusScope {
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
+                    property point pressPos: Qt.point(-1, -1)
+
+                    onPressed: mouse => {
+                        if (mouse.button === Qt.RightButton) {
+                            panel.openContextMenu(
+                                cell, mouse.x, mouse.y,
+                                panel.activeGridModel, cell.index,
+                                cell.favId, cell.model.actionList
+                            );
+                        } else if (mouse.button === Qt.LeftButton) {
+                            pressPos = Qt.point(mouse.x, mouse.y);
+                        }
+                    }
+                    onPositionChanged: mouse => {
+                        if ((mouse.buttons & Qt.LeftButton) && pressPos.x >= 0
+                                && dragHelper.isDrag(pressPos.x, pressPos.y, mouse.x, mouse.y)) {
+                            const url = cell.model.url;
+                            if (url && String(url).length > 0) {
+                                pressPos = Qt.point(-1, -1);
+                                dragHelper.startDrag(cell, url, cell.model.decoration);
+                            }
+                        }
+                    }
+                    onReleased: pressPos = Qt.point(-1, -1)
                     onClicked: mouse => {
-                        if (mouse.button === Qt.RightButton)
-                            panel.toggleFavorite(cell.favId);
-                        else
+                        if (mouse.button === Qt.LeftButton)
                             panel.launchFromGrid(cell.index);
                     }
                 }
@@ -569,8 +709,21 @@ FocusScope {
                     id: rowMouse
                     anchors.fill: parent
                     hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: panel.launchFromResults(row.index)
+                    onPressed: mouse => {
+                        if (mouse.button === Qt.RightButton) {
+                            panel.openContextMenu(
+                                row, mouse.x, mouse.y,
+                                results.model, row.index,
+                                row.model.favoriteId ?? "", row.model.actionList
+                            );
+                        }
+                    }
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.LeftButton)
+                            panel.launchFromResults(row.index);
+                    }
                 }
             }
         }
