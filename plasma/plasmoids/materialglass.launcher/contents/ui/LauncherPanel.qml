@@ -304,11 +304,44 @@ FocusScope {
 
         // ---- Segmented view switcher (Pinned / All apps / Recent) ------------
         Rectangle {
+            id: tabBar
             visible: !panel.searching
             Layout.fillWidth: true
-            implicitHeight: 40
-            radius: 20
+            implicitHeight: 42
+            radius: 21
             color: panel.tokens.color.surfaceContainerHigh
+
+            readonly property int activeIndex: panel.activeTab === "pinned" ? 0
+                                             : (panel.activeTab === "recent" ? 2 : 1)
+            readonly property real slotWidth: Math.max(0, (width - 8 - 8) / 3)
+
+            // Sliding active pill with animated Gemini rainbow border.
+            Rectangle {
+                id: tabIndicator
+                y: 4
+                height: parent.height - 8
+                width: tabBar.slotWidth
+                x: 4 + tabBar.activeIndex * (tabBar.slotWidth + 4)
+                radius: height / 2
+                color: panel.tokens.color.surfaceBright
+
+                Behavior on x {
+                    NumberAnimation {
+                        duration: panel.tokens.motion.fastSpatial.duration
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: panel.tokens.motion.fastSpatial.bezier
+                    }
+                }
+
+                M3.GeminiRim {
+                    anchors.fill: parent
+                    tokens: panel.tokens
+                    radius: height / 2
+                    thickness: 1.75
+                    active: true
+                    baseOpacity: 0.92
+                }
+            }
 
             RowLayout {
                 anchors.fill: parent
@@ -321,48 +354,72 @@ FocusScope {
                         { id: "all",    label: i18n("All apps"), icon: "grid_view" },
                         { id: "recent", label: i18n("Recent"), icon: "history" }
                     ]
-                    delegate: Rectangle {
+                    delegate: Item {
                         required property var modelData
                         readonly property bool active: panel.activeTab === modelData.id
 
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        radius: 16
-                        color: active ? panel.tokens.color.secondaryContainer : "transparent"
 
-                        Behavior on color {
-                            ColorAnimation { duration: panel.tokens.motion.fastEffects.duration }
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: height / 2
+                            color: panel.tokens.color.onSurface
+                            opacity: !active && tabMouse.containsMouse ? 0.06 : 0
+                            Behavior on opacity {
+                                NumberAnimation { duration: panel.tokens.motion.fastEffects.duration }
+                            }
                         }
 
                         RowLayout {
                             anchors.centerIn: parent
                             spacing: 6
+                            scale: tabMouse.pressed ? 0.94 : (active ? 1.03 : 1.0)
+
+                            Behavior on scale {
+                                NumberAnimation {
+                                    duration: panel.tokens.motion.fastSpatial.duration
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: panel.tokens.motion.fastSpatial.bezier
+                                }
+                            }
 
                             M3.Symbol {
                                 tokens: panel.tokens
                                 name: modelData.icon
                                 size: 16
                                 filled: active
-                                color: active ? panel.tokens.color.onSecondaryContainer
+                                color: active ? panel.tokens.color.onSurface
                                               : panel.tokens.color.onSurfaceVariant
+                                Behavior on color {
+                                    ColorAnimation { duration: panel.tokens.motion.fastEffects.duration }
+                                }
                             }
                             Text {
                                 text: modelData.label
-                                color: active ? panel.tokens.color.onSecondaryContainer
+                                color: active ? panel.tokens.color.onSurface
                                               : panel.tokens.color.onSurfaceVariant
                                 font.family: panel.tokens.type.plain
                                 font.pixelSize: panel.tokens.type.labelLarge.size
                                 font.weight: active ? Font.DemiBold : Font.Medium
+                                Behavior on color {
+                                    ColorAnimation { duration: panel.tokens.motion.fastEffects.duration }
+                                }
                             }
                         }
 
                         MouseArea {
+                            id: tabMouse
                             anchors.fill: parent
+                            hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                panel.activeTab = modelData.id;
-                                grid.currentIndex = 0;
-                                grid.positionViewAtBeginning();
+                                if (panel.activeTab !== modelData.id) {
+                                    panel.activeTab = modelData.id;
+                                    grid.currentIndex = -1;
+                                    grid.positionViewAtBeginning();
+                                    tabContentAnim.restart();
+                                }
                             }
                         }
                     }
@@ -503,6 +560,26 @@ FocusScope {
             currentIndex: -1
             keyNavigationWraps: true
             highlightMoveDuration: 0
+
+            ParallelAnimation {
+                id: tabContentAnim
+                NumberAnimation {
+                    target: grid
+                    property: "opacity"
+                    from: 0.35
+                    to: 1.0
+                    duration: panel.tokens.motion.defaultEffects.duration
+                    easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                    target: grid
+                    property: "scale"
+                    from: 0.975
+                    to: 1.0
+                    duration: panel.tokens.motion.fastSpatial.duration
+                    easing.type: Easing.OutCubic
+                }
+            }
             Keys.onReturnPressed: panel.launchFromGrid(Math.max(0, currentIndex))
             Keys.onUpPressed: event => {
                 if (currentIndex < columns)
@@ -762,27 +839,41 @@ FocusScope {
             Layout.fillWidth: true
             spacing: 10
 
-            Rectangle {
-                Layout.preferredWidth: 32
-                Layout.preferredHeight: 32
-                radius: 16
-                color: panel.tokens.color.primaryContainer
-                clip: true
+            // User avatar badge with subtle Gemini rainbow ring.
+            Item {
+                Layout.preferredWidth: 36
+                Layout.preferredHeight: 36
 
-                Image {
+                Rectangle {
                     anchors.fill: parent
-                    source: kuser.faceIconUrl
-                    fillMode: Image.PreserveAspectCrop
-                    visible: status === Image.Ready
+                    radius: width / 2
+                    color: panel.tokens.color.surfaceBright
+                    clip: true
+
+                    Image {
+                        anchors.fill: parent
+                        source: kuser.faceIconUrl
+                        fillMode: Image.PreserveAspectCrop
+                        visible: status === Image.Ready
+                    }
+                    M3.Symbol {
+                        anchors.centerIn: parent
+                        tokens: panel.tokens
+                        name: "person"
+                        size: 19
+                        filled: true
+                        color: panel.tokens.color.onSurface
+                        visible: !kuser.faceIconUrl || String(kuser.faceIconUrl).length === 0
+                    }
                 }
-                M3.Symbol {
-                    anchors.centerIn: parent
+
+                M3.GeminiRim {
+                    anchors.fill: parent
                     tokens: panel.tokens
-                    name: "person"
-                    size: 18
-                    filled: true
-                    color: panel.tokens.color.onPrimaryContainer
-                    visible: !kuser.faceIconUrl || String(kuser.faceIconUrl).length === 0
+                    radius: width / 2
+                    thickness: 1.5
+                    active: false
+                    baseOpacity: 0.78
                 }
             }
 
@@ -796,19 +887,96 @@ FocusScope {
                 Layout.fillWidth: true
             }
 
-            M3.IconButton {
-                tokens: panel.tokens
-                icon: "lock"
-                variant: "tonal"
-                tooltip: i18n("Lock")
-                onClicked: panel.lockRequested()
+            // Lock button: frosted glass neutral tone.
+            Item {
+                Layout.preferredWidth: 40
+                Layout.preferredHeight: 40
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: lockMouse.pressed ? panel.tokens.shape.medium : height / 2
+                    color: panel.tokens.color.surfaceBright
+                    border.width: 1
+                    border.color: Qt.alpha(panel.tokens.color.onSurface, lockMouse.containsMouse ? 0.20 : 0.10)
+
+                    Behavior on radius {
+                        NumberAnimation {
+                            duration: panel.tokens.motion.fastSpatial.duration
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: panel.tokens.motion.fastSpatial.bezier
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: parent.radius
+                        color: panel.tokens.color.onSurface
+                        opacity: lockMouse.pressed ? 0.12 : lockMouse.containsMouse ? 0.06 : 0
+                    }
+                }
+
+                M3.Symbol {
+                    anchors.centerIn: parent
+                    tokens: panel.tokens
+                    name: "lock"
+                    size: 20
+                    filled: true
+                    color: panel.tokens.color.onSurface
+                }
+
+                MouseArea {
+                    id: lockMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: panel.lockRequested()
+                }
             }
-            M3.IconButton {
-                tokens: panel.tokens
-                icon: "power_settings_new"
-                variant: "tonal"
-                tooltip: i18n("Power")
-                onClicked: panel.powerRequested()
+
+            // Power Off button: distinct warm coral/red tone.
+            Item {
+                Layout.preferredWidth: 40
+                Layout.preferredHeight: 40
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: powerMouse.pressed ? panel.tokens.shape.medium : height / 2
+                    color: panel.tokens.color.errorContainer
+                    border.width: 1
+                    border.color: Qt.alpha(panel.tokens.color.error, powerMouse.containsMouse ? 0.42 : 0.22)
+
+                    Behavior on radius {
+                        NumberAnimation {
+                            duration: panel.tokens.motion.fastSpatial.duration
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: panel.tokens.motion.fastSpatial.bezier
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: parent.radius
+                        color: panel.tokens.color.error
+                        opacity: powerMouse.pressed ? 0.18 : powerMouse.containsMouse ? 0.10 : 0
+                    }
+                }
+
+                M3.Symbol {
+                    anchors.centerIn: parent
+                    tokens: panel.tokens
+                    name: "power_settings_new"
+                    size: 20
+                    filled: true
+                    color: panel.tokens.color.error
+                }
+
+                MouseArea {
+                    id: powerMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: panel.powerRequested()
+                }
             }
         }
     }
