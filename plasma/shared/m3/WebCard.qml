@@ -1,14 +1,15 @@
-// WebCard: one Google web app (Tasks, Gemini) in a rounded viewport, recolored
-// with the M3 roles of Tokens and unloaded whenever nobody is looking at it.
+// WebCard: one Google web app (Gemini) in a rounded viewport, recolored with the
+// M3 roles of Tokens and unloaded whenever nobody is looking at it.
 //
 // Memory: a live page costs one Chromium renderer process (about 150-300 MB).
 // The page exists only while the card is shown and for `sleepDelay` ms after the
 // last interaction. Then the renderer exits; with `snapshotId` set, a picture of
 // the page stays on screen until the pointer rests on the card again.
 //
-// Sign-in: every WebCard shares one persistent profile in
-// ~/.local/share/material-glass/web, so signing in to Google once covers all
-// widgets. Nothing secret ships with the widget: it is the regular Google site.
+// Profile: every WebCard shares one persistent profile (cookies, site settings) in
+// ~/.local/share/material-glass/web. Google does not allow signing in from
+// embedded browsers, so a WebCard suits pages that work without an account; the
+// Google widgets that need one (Tasks, Gmail, Calendar) use GoogleSource instead.
 //
 // Restyling: Google's apps take their colors from CSS custom properties named
 // after the M3 roles (--gem-sys-color--surface, --gm3-sys-color-primary, ...).
@@ -97,17 +98,6 @@ Item {
     function openExternally() {
         Qt.openUrlExternally(awake ? loader.item.url : card.url);
     }
-
-    function signOut() {
-        wake();
-        if (snapshotPath.length > 0)
-            snapshotRev = -1; // hide the old picture; it shows a signed-in page
-        if (awake)
-            loader.item.url = "https://accounts.google.com/Logout";
-        else
-            pendingUrl = "https://accounts.google.com/Logout";
-    }
-    property string pendingUrl: ""
 
     onUrlChanged: if (awake) loader.item.url = url
 
@@ -343,10 +333,7 @@ Item {
                 runsOnSubFrames: false
             }]
 
-            Component.onCompleted: {
-                url = card.pendingUrl.length > 0 ? card.pendingUrl : card.url;
-                card.pendingUrl = "";
-            }
+            Component.onCompleted: url = card.url
 
             onLoadingChanged: info => {
                 if (info.status === WebEngineView.LoadSucceededStatus) {

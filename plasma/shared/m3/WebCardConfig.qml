@@ -1,4 +1,4 @@
-// WebCardConfig: settings page shared by the web widgets (Tasks, Gemini).
+// WebCardConfig: settings page of the web widgets (Gemini).
 // Each widget's configGeneral.qml is this page with its own hint text.
 
 import QtQuick
@@ -11,9 +11,10 @@ KCM.SimpleKCM {
     property alias cfg_sleepMinutes: sleepSpin.value
     property alias cfg_zoom: zoomSpin.value
     property alias cfg_restyle: restyleCheck.checked
-    property alias cfg_compact: compactCheck.checked
+    property int cfg_sleepMinutesDefault
+    property int cfg_zoomDefault
+    property bool cfg_restyleDefault
     property string sleepHint: ""
-    property string compactText: ""     // empty hides the "compact view" option
 
     Kirigami.FormLayout {
         QQC2.SpinBox {
@@ -44,11 +45,6 @@ KCM.SimpleKCM {
         QQC2.CheckBox {
             id: restyleCheck
             text: i18n("Use Material Glass colors")
-        }
-        QQC2.CheckBox {
-            id: compactCheck
-            visible: compactText.length > 0
-            text: compactText
         }
     }
 }

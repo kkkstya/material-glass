@@ -90,6 +90,20 @@ QPainterPath roundedRect(const QRectF &rect, qreal radius)
     return path;
 }
 
+// M3 check mark inside `box` (Jetpack Compose: 0.2,0.5 -> 0.4,0.7 -> 0.8,0.3),
+// raised by 1/60 of the box so the ink sits in the middle. Same mark as the
+// QQC2 style's m3/Check.qml.
+QPainterPath checkMark(const QRectF &box)
+{
+    const auto at = [&box](qreal x, qreal y) {
+        return QPointF(box.left() + box.width() * x, box.top() + box.height() * (y - 1.0 / 60));
+    };
+    QPainterPath path(at(0.2, 0.5));
+    path.lineTo(at(0.4, 0.7));
+    path.lineTo(at(0.8, 0.3));
+    return path;
+}
+
 } // namespace
 
 MaterialGlassStyle::MaterialGlassStyle()
@@ -200,7 +214,8 @@ void MaterialGlassStyle::drawCheckIndicator(const QStyleOption *option, QPainter
         if (partial) {
             painter->drawLine(c + QPointF(-s, 0), c + QPointF(s, 0));
         } else {
-            painter->drawPolyline(QPolygonF({c + QPointF(-s, 0), c + QPointF(-s * 0.3, s * 0.7), c + QPointF(s * 1.1, -s * 0.8)}));
+            painter->setBrush(Qt::NoBrush);
+            painter->drawPath(checkMark(control));
         }
     } else {
         painter->setPen(QPen(idle, 2));
@@ -615,7 +630,8 @@ void MaterialGlassStyle::drawMenuItem(const QStyleOption *option, QPainter *pain
 
     int left = option->rect.left() + 14;
     const int right = option->rect.right() - 14;
-    const int cy = option->rect.center().y();
+    // Not rect.center(): QRect's center rounds down, which put icons 1 px high.
+    const int cy = option->rect.top() + option->rect.height() / 2;
 
     // Check indicator or icon.
     const int iconSize = std::max(16, mi->maxIconWidth);
@@ -623,18 +639,14 @@ void MaterialGlassStyle::drawMenuItem(const QStyleOption *option, QPainter *pain
     if (hasIconColumn) {
         const QRect iconRect(left, cy - 8, 16, 16);
         if (mi->checkType != QStyleOptionMenuItem::NotCheckable && mi->checked) {
-            QPainterPath check;
             if (mi->checkType == QStyleOptionMenuItem::Exclusive) {
                 painter->setBrush(selected ? r.onTonal : r.primary);
                 painter->setPen(Qt::NoPen);
-                painter->drawEllipse(QPointF(iconRect.center()), 4.0, 4.0);
+                painter->drawEllipse(QRectF(iconRect).center(), 4.0, 4.0);
             } else {
-                check.moveTo(iconRect.left() + 2.5, iconRect.center().y() + 0.5);
-                check.lineTo(iconRect.left() + 6.5, iconRect.bottom() - 3.5);
-                check.lineTo(iconRect.right() - 2.0, iconRect.top() + 3.5);
                 painter->setPen(QPen(selected ? r.onTonal : r.primary, 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
                 painter->setBrush(Qt::NoBrush);
-                painter->drawPath(check);
+                painter->drawPath(checkMark(QRectF(iconRect)));
             }
         } else if (!mi->icon.isNull()) {
             const QIcon::Mode mode = !enabled ? QIcon::Disabled

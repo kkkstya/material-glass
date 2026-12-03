@@ -3,7 +3,7 @@
     "KPlugin": {
         "Authors": [{ "Name": "Material Glass contributors" }],
         "Category": "Online Services",
-        "Description": "Google Tasks in a Material Glass card (the Google site itself, no API key)",
+        "Description": "Google Tasks in a Material Glass card: check off and add tasks (Google account set up once for all widgets)",
         "EnabledByDefault": true,
         "Icon": "view-task",
         "Id": "materialglass.tasks",

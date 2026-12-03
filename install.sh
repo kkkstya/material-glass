@@ -43,6 +43,7 @@ PLASMOIDS=(
   materialglass.sysmonitor
   materialglass.calendar
   materialglass.tasks
+  materialglass.gmail
   materialglass.gemini
 )
 STYLES=(material-glass-light material-glass-dark)
@@ -105,12 +106,14 @@ if [[ $check -eq 1 ]]; then
 fi
 
 if [[ $uninstall -eq 1 ]]; then
+  # Google widgets: revoke the sign-in, forget the OAuth client and the cached answers.
+  python3 "$ROOT/plasma/shared/m3/google.py" reset >/dev/null 2>&1 || true
   for id in "${PLASMOIDS[@]}"; do
     kpackagetool6 --type Plasma/Applet --remove "$id" >/dev/null 2>&1 || true
   done
   for id in "${STYLES[@]}" material-glass; do rm -rf "$DATA/plasma/desktoptheme/$id"; done
   rm -rf "$DATA/icons/material-glass"
-  # Web widgets (Tasks, Gemini): Google sign-in cookies, page cache and snapshots.
+  # Web widgets (Gemini): cookies, page cache and snapshots.
   rm -rf "$DATA/material-glass/web" "${XDG_CACHE_HOME:-$HOME/.cache}/material-glass"
   for id in "${LNF[@]}"; do rm -rf "$DATA/plasma/look-and-feel/$id"; done
   rm -f "$DATA/color-schemes/MaterialGlassDark.colors" "$DATA/color-schemes/MaterialGlassLight.colors"
@@ -204,6 +207,7 @@ if [[ $native -eq 1 ]]; then
   # Make Plasma, KWin and Qt find plugins installed under ~/.local at the next login.
   plugindirs="$(grep '/plugins/' "$ROOT/build/native/install_manifest.txt" | awk -F'/plugins/' '{print $1 "/plugins"}' | sort -u | paste -sd: -)"
   mkdir -p "$ENV_DIR"
+  rm -f "$ENV_DIR/plasma-m3-native.sh"   # written before the project was renamed
   cat > "$ENV_DIR/material-glass-native.sh" <<EOF
 # Written by material-glass/install.sh --native
 export QT_PLUGIN_PATH="$plugindirs\${QT_PLUGIN_PATH:+:\$QT_PLUGIN_PATH}"

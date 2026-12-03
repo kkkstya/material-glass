@@ -5,16 +5,11 @@
       http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
     <kcfgfile name=""/>
     <group name="General">
-        <entry name="sleepMinutes" type="Int">
-            <default>1</default>
+        <!-- Task list shown; empty means the default (first) list. Chosen from the widget header. -->
+        <entry name="listId" type="String">
+            <default></default>
         </entry>
-        <entry name="zoom" type="Int">
-            <default>90</default>
-        </entry>
-        <entry name="restyle" type="Bool">
-            <default>true</default>
-        </entry>
-        <entry name="compact" type="Bool">
+        <entry name="playSound" type="Bool">
             <default>true</default>
         </entry>
     </group>

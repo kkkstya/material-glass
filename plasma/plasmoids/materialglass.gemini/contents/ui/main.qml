@@ -38,13 +38,8 @@ PlasmoidItem {
         },
         PlasmaCore.Action {
             text: i18n("Open in Browser")
-            icon.name: "internet-web-browser"
+            icon.name: "internet-web-browser-symbolic"
             onTriggered: Qt.openUrlExternally("https://gemini.google.com/app")
-        },
-        PlasmaCore.Action {
-            text: i18n("Sign Out of Google")
-            icon.name: "system-log-out"
-            onTriggered: if (root.card) root.card.signOut()
         }
     ]
 

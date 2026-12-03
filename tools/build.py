@@ -6,6 +6,7 @@ Outputs (committed to the repository, so installing needs no Python):
   color-schemes/MaterialGlass{Dark,Light}.colors
   plasma/shared/m3/Tokens.qml           tokens for QML plasmoids
   plasma/shared/m3/symbols/             Material Symbols used by QML, as SVG
+  plasma/shared/m3/sounds/              synthesized UI sounds (WAV)
   plasma/desktoptheme/material-glass-*/      Plasma styles (light, dark)
   plasma/look-and-feel/materialglass.*       Global Theme packages (dark, light)
   sddm/material-glass/components/m3/         SDDM copy of the shared QML components
@@ -34,6 +35,7 @@ from m3build.lookandfeel import write_lookandfeel  # noqa: E402
 from m3build.qmltokens import write_qml_tokens  # noqa: E402
 from m3build.qqc2 import write_qqc2  # noqa: E402
 from m3build.sddm import write_sddm  # noqa: E402
+from m3build.sounds import write_sounds  # noqa: E402
 from m3build.symbols import write_symbols  # noqa: E402
 
 
@@ -50,6 +52,7 @@ def main() -> int:
     outputs = [generated / "scheme.json"]
     outputs += write_color_schemes(schemes, ROOT / "color-schemes")
     outputs += write_symbols(ROOT / "plasma" / "shared" / "m3" / "symbols")
+    outputs += write_sounds(ROOT / "plasma" / "shared" / "m3" / "sounds")
     outputs.append(write_qml_tokens(schemes, tokens_dir, ROOT / "plasma" / "shared" / "m3" / "Tokens.qml"))
     outputs += write_desktoptheme(schemes, color_tokens, shape_tokens,
                                   ROOT / "plasma" / "desktoptheme")

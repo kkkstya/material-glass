@@ -7,4 +7,9 @@ ConfigModel {
         icon: "configure"
         source: "configGeneral.qml"
     }
+    ConfigCategory {
+        name: i18n("Google Account")
+        icon: "im-google"
+        source: "configGoogle.qml"
+    }
 }

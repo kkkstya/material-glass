@@ -25,20 +25,21 @@ FONT = Path.home() / ".local/share/fonts/material-glass/MaterialSymbolsRounded[F
 
 # Every symbol referenced by QML in plasma/, sddm/ and style/qqc2 (keep sorted).
 NAMES = sorted({
-    "ac_unit", "apps", "auto_awesome", "arrow_back", "arrow_forward", "balance", "battery_0_bar", "battery_1_bar",
-    "battery_2_bar", "battery_3_bar", "battery_4_bar", "battery_5_bar", "battery_6_bar",
-    "battery_charging_full", "battery_full", "bedtime", "bluetooth", "bluetooth_connected",
-    "bluetooth_disabled", "bolt", "brightness_medium", "calendar_month", "check", "chevron_left",
-    "chevron_right", "close", "cloud", "cloud_off", "dark_mode", "desktop_windows", "developer_board", "devices",
-    "do_not_disturb_on", "energy_savings_leaf", "expand_less", "expand_more", "foggy", "graphic_eq",
+    "ac_unit", "account_circle", "add", "apps", "arrow_back", "arrow_forward", "auto_awesome",
+    "balance", "battery_0_bar", "battery_1_bar", "battery_2_bar", "battery_3_bar", "battery_4_bar",
+    "battery_5_bar", "battery_6_bar", "battery_charging_full", "battery_full", "bedtime",
+    "bluetooth", "bluetooth_connected", "bluetooth_disabled", "bolt", "brightness_medium",
+    "calendar_month", "check", "check_circle", "chevron_left", "chevron_right", "close", "cloud",
+    "cloud_off", "dark_mode", "desktop_windows", "developer_board", "devices", "do_not_disturb_on",
+    "energy_savings_leaf", "error", "event", "expand_less", "expand_more", "foggy", "graphic_eq",
     "grid_view", "headphones", "history", "keyboard", "keyboard_capslock", "light_mode",
-    "location_on", "lock", "logout", "memory", "memory_alt", "mode_off_on", "music_note",
-    "network_wifi", "nightlight", "partly_cloudy_day", "pause", "person", "play_arrow",
-    "power_settings_new", "push_pin", "rainy", "refresh", "restart_alt", "schedule", "search",
-    "settings", "skip_next", "skip_previous", "speaker", "star", "switch_account", "system_update",
-    "task_alt", "thunderstorm", "today", "visibility", "visibility_off", "volume_down", "volume_mute",
-    "volume_off", "volume_up", "wb_sunny", "wifi", "wifi_1_bar", "wifi_2_bar", "wifi_lock",
-    "wifi_off",
+    "location_on", "lock", "logout", "mail", "memory", "memory_alt", "mode_off_on", "music_note",
+    "network_wifi", "nightlight", "open_in_new", "partly_cloudy_day", "pause", "person",
+    "play_arrow", "power_settings_new", "push_pin", "radio_button_unchecked", "rainy", "refresh",
+    "restart_alt", "schedule", "search", "settings", "skip_next", "skip_previous", "speaker",
+    "star", "switch_account", "system_update", "task_alt", "thunderstorm", "today", "visibility",
+    "visibility_off", "volume_down", "volume_mute", "volume_off", "volume_up", "wb_sunny", "wifi",
+    "wifi_1_bar", "wifi_2_bar", "wifi_lock", "wifi_off",
 })
 
 

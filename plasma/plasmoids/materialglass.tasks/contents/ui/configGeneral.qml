@@ -1,6 +1,20 @@
-import "m3" as M3
+import QtQuick
+import QtQuick.Controls as QQC2
+import org.kde.kirigami as Kirigami
+import org.kde.kcmutils as KCM
 
-M3.WebCardConfig {
-    sleepHint: i18n("Without interaction the page is unloaded to free memory and a picture of it stays on the desktop. Rest the pointer on the card to load it again.")
-    compactText: i18n("Compact view (as in the Gmail side panel)")
+KCM.SimpleKCM {
+    property alias cfg_playSound: soundCheck.checked
+    property bool cfg_playSoundDefault
+    // Plasma hands every settings page all config keys; listId is chosen in the widget.
+    property string cfg_listId
+    property string cfg_listIdDefault
+
+    Kirigami.FormLayout {
+        QQC2.CheckBox {
+            id: soundCheck
+            Kirigami.FormData.label: i18n("Sound:")
+            text: i18n("Play a sound when a task is done")
+        }
+    }
 }

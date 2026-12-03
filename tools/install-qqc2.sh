@@ -21,6 +21,9 @@ fi
 
 mkdir -p "$DEST" "$ENV_DIR"
 rm -rf "${DEST:?}/"*
+# Before the rename the style was org.kde.plasmam3; its env script ran after ours and won.
+rm -rf "$QML_DIR/org/kde/plasmam3"
+rm -f "$ENV_DIR/plasma-m3.sh"
 cp -r "$SRC/." "$DEST/"
 
 cat > "$ENV_FILE" <<EOF

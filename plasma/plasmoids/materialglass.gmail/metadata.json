@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Material Glass contributors" }],
+        "Category": "Online Services",
+        "Description": "Unread Gmail in a Material Glass card: count and latest senders (Google account set up once for all widgets)",
+        "EnabledByDefault": true,
+        "Icon": "mail-unread",
+        "Id": "materialglass.gmail",
+        "License": "GPL-3.0-or-later",
+        "Name": "Material Glass: Gmail",
+        "Version": "0.1.0",
+        "Website": ""
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
