@@ -16,16 +16,16 @@ Item {
     property bool expanded: false
     signal clicked()
 
-    readonly property real diameter: Math.max(28, Math.min(height - 8, 40))
+    readonly property real diameter: Math.max(28, Math.min(height - 10, 38))
 
-    implicitWidth: diameter + 16
+    implicitWidth: diameter + 20
     implicitHeight: 44
     Layout.minimumWidth: implicitWidth
     Layout.preferredWidth: implicitWidth
 
     MouseArea {
         id: button
-        x: 2
+        x: 3
         y: (root.height - height) / 2
         width: root.diameter
         height: root.diameter
@@ -33,11 +33,25 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onClicked: root.clicked()
 
+        // Luminous glass halo matching the dock's frosted hover/active tiles.
+        Rectangle {
+            anchors.centerIn: parent
+            width: parent.width + 8
+            height: parent.height + 8
+            radius: width / 2
+            color: "#FFFFFF"
+            opacity: root.expanded ? 0.34 : (button.containsMouse ? 0.24 : 0)
+
+            Behavior on opacity {
+                NumberAnimation { duration: root.tokens.motion.fastEffects.duration }
+            }
+        }
+
         Shape {
             id: disc
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
-            scale: button.pressed ? 0.92 : 1
+            scale: button.pressed ? 0.92 : (button.containsMouse ? 1.05 : 1.0)
 
             Behavior on scale {
                 NumberAnimation {
@@ -91,14 +105,14 @@ Item {
         }
     }
 
-    // Subtle vertical divider centered in the gap between launcher and apps.
+    // Subtle vertical divider centered in the gap between launcher and apps (matches materialglass.divider).
     Rectangle {
         width: 1
-        height: Math.round(root.diameter * 0.58)
+        height: 22
         radius: 0.5
-        x: root.diameter + 11
+        x: root.diameter + 14
         anchors.verticalCenter: parent.verticalCenter
         color: root.tokens.color.onSurface
-        opacity: 0.16
+        opacity: 0.22
     }
 }

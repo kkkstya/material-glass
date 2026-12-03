@@ -38,10 +38,14 @@ class Frame:
     tint: str | None = "ColorScheme-Background"  # CSS class or hex color (#RRGGBB)
     tint_opacity: float = 1.0
     rim: bool = False
+    rim_color: str | None = None  # optional solid hex rim instead of 4-corner Gemini gradient
     rim_width: float = 1.25
     rim_opacity: float = 0.5
     highlight_opacity: float = 0.0
     inner_sheen_opacity: float = 0.0
+    bottom_bar: str | None = None  # "gemini", hex color (#RRGGBB), or CSS class for centered dock indicator pill
+    bottom_bar_opacity: float = 0.0
+    bottom_bar_height: float = 2.5
     margins: tuple[int, int, int, int] | None = None  # left, top, right, bottom
     mask: bool = False
     shadow: int = 0  # shadow size in px, 0 = none
@@ -160,7 +164,8 @@ class SvgDoc:
                  "center": (EDGE, EDGE)}
 
         # Gemini rim: TL blue, TR red, BR yellow, BL green; edges blend between corners.
-        g = self.gradient_colors
+        # When f.rim_color is set, all four corners/edges share that semantic color.
+        g = [f.rim_color] * 4 if f.rim_color else self.gradient_colors
         corner_color = dict(zip(CORNERS, g))
         edge_grad = {
             "top": (corner_color["topleft"], corner_color["topright"], False),
@@ -181,7 +186,7 @@ class SvgDoc:
             }[corner]
 
         rw = f.rim_width if f.rim else 0.0
-        sw = 1.5 if f.rim else 1.0
+        sw = 1.0
         for corner in CORNERS:
             shapes = [f'<path d="{quarter[corner]}"{fill}/>'] if f.tint else []
             if f.inner_sheen_opacity and r > rw + sw + 0.5:
@@ -232,6 +237,19 @@ class SvgDoc:
             if f.highlight_opacity and edge == "top":
                 shapes.append(f'<rect x="0" y="{iy + rw:g}" width="{EDGE}" height="1.5" fill="#fff" '
                               f'fill-opacity="{f.highlight_opacity:g}"/>')
+            if f.bottom_bar and f.bottom_bar_opacity > 0 and edge == "bottom" and iy >= f.bottom_bar_height + 1:
+                bh = f.bottom_bar_height
+                by = ty - bh - 0.75
+                br = bh / 2.0
+                if f.bottom_bar == "gemini":
+                    bgid = self._gradient(self.gradient_colors[0], self.gradient_colors[3], False)
+                    bfill = f' fill="url(#{bgid})" fill-opacity="{f.bottom_bar_opacity:g}"'
+                elif f.bottom_bar.startswith("#"):
+                    bfill = f' fill="{f.bottom_bar}" fill-opacity="{f.bottom_bar_opacity:g}"'
+                else:
+                    bfill = f' class="{f.bottom_bar}" style="fill:currentColor;fill-opacity:{f.bottom_bar_opacity:g}"'
+                shapes.append(f'<rect x="1" y="{by:g}" width="{EDGE - 2:g}" height="{bh:g}" '
+                              f'rx="{br:g}" ry="{br:g}"{bfill}/>')
             self._tile(name(edge), w, ht, shapes)
 
         self._tile(name("center"), EDGE, EDGE,
@@ -290,12 +308,14 @@ def _variants(color_tokens: dict, theme: str) -> dict:
     light = theme == "Light"
     # Light glass uses luminous white rather than gray #EEEEEE so colors glow cleanly through.
     glass_fill = "#FFFFFF" if light else "ColorScheme-Background"
-    sheen = 0.42 if light else 0.12
+    # Keep sheen and top highlight refined so the glass edge reads crisp instead of double-bordered.
+    sheen = 0.16 if light else 0.07
+    top_hl = round(hl * 0.28, 3) if light else round(hl * 0.40, 3)
     shadow_scale = 0.65 if light else 1.0
     return {
-        "translucent": {"tint": tint, "fill": glass_fill, "rim": rim, "hl": hl, "sheen": sheen, "shadow_scale": shadow_scale},
-        "": {"tint": tint, "fill": glass_fill, "rim": rim, "hl": hl, "sheen": sheen, "shadow_scale": shadow_scale},
-        "opaque": {"tint": 1.0, "fill": "ColorScheme-Background", "rim": 0.0, "hl": 0.0, "sheen": 0.0, "shadow_scale": shadow_scale},
+        "translucent": {"tint": tint, "fill": glass_fill, "rim": rim, "hl": top_hl, "sheen": sheen, "shadow_scale": shadow_scale, "light": light},
+        "": {"tint": tint, "fill": glass_fill, "rim": rim, "hl": top_hl, "sheen": sheen, "shadow_scale": shadow_scale, "light": light},
+        "opaque": {"tint": 1.0, "fill": "ColorScheme-Background", "rim": 0.0, "hl": 0.0, "sheen": 0.0, "shadow_scale": shadow_scale, "light": light},
     }
 
 
@@ -306,15 +326,16 @@ def _files(shape: dict, v: dict) -> dict[str, list[Frame]]:
                  highlight_opacity=v["hl"], inner_sheen_opacity=v["sheen"])
     # Popups carry slightly higher tint than floating islands for crisp text legibility.
     popup_glass = dict(glass, tint_opacity=min(1.0, v["tint"] + (0.14 if v["tint"] < 0.9 else 0.0)))
-    # Islands: the dock is 60px and the status island 48px (see lookandfeel.py). FrameSvg never
-    # shrinks corner tiles, so the radius must not exceed half of the smaller island: 24 makes
-    # the status island a full pill and the dock a clean capsule with generous breathing room.
-    panel_r = 24
-    panel_glass = dict(glass, rim_width=2.0, rim_opacity=min(1.0, v["rim"] + 0.08) if v["rim"] > 0 else 0.0)
-    dialog_glass = dict(popup_glass, rim_width=1.75)
+    # Smooth full capsule on 54/58/60px docks (26*2 = 52 <= 54) with a refined 1.25px Gemini rim
+    # matching the launcher's active tab and avatar rings.
+    panel_r = 26
+    panel_tint = min(1.0, v["tint"] + (0.08 if v["light"] and v["tint"] < 0.9 else 0.0))
+    panel_glass = dict(glass, tint_opacity=panel_tint, rim_width=1.25,
+                       rim_opacity=round(v["rim"] * 0.88, 3) if v["rim"] > 0 else 0.0)
+    dialog_glass = dict(popup_glass, rim_width=1.5)
     return {
         "widgets/panel-background": [
-            Frame(radius=panel_r, margins=(16, 6, 16, 6), mask=True, shadow=16, shadow_opacity=round(0.24 * sc, 3), **panel_glass),
+            Frame(radius=panel_r, margins=(14, 5, 14, 5), mask=True, shadow=16, shadow_opacity=round(0.24 * sc, 3), **panel_glass),
         ],
         "dialogs/background": [
             # 16dp (M3 Large) with 16px margins ensures notification close buttons sit
@@ -336,13 +357,21 @@ def _files(shape: dict, v: dict) -> dict[str, list[Frame]]:
     }
 
 
-def _state_files(shape: dict) -> dict[str, list[Frame]]:
-    """Item highlights: identical in every folder. Active states use a clean
-    iridescent Gemini outline instead of muddy blue fills."""
+def _state_files(shape: dict, light: bool) -> dict[str, list[Frame]]:
+    """Item highlights: luminous frosted glass overlays with delicate Gemini active rims,
+    consistent with the Material Glass launcher tiles and active tabs."""
     s = shape["scale"]
     r = s["medium"]
-    task_r = 14
+    task_r = 12
+    task_inset = (12, 6)  # symmetrical 44x44 squircle inside 58px dock with clean bottom indicator clearance
+    task_margins = (6, 5, 6, 5)
     hover = dict(tint="ColorScheme-Text", tint_opacity=0.08)
+    hover_glass_op = 0.28 if light else 0.12
+    hover_sheen_op = 0.28 if light else 0.14
+    focus_glass_op = 0.42 if light else 0.18
+    normal_bar_op = 0.75 if light else 0.58
+    minimized_bar_op = 0.34 if light else 0.28
+    attention_op = 0.22 if light else 0.28
     return {
         "widgets/viewitem": [
             Frame(prefix="normal", radius=r, tint=None, margins=(8, 6, 8, 6)),
@@ -353,17 +382,26 @@ def _state_files(shape: dict) -> dict[str, list[Frame]]:
                   inner_sheen_opacity=0.50, margins=(8, 6, 8, 6)),
         ],
         "widgets/tasks": [
-            # icontasks cells are ~12px wider than tall for icon spacing; horizontal inset
-            # of 10px vs 4px vertical turns the selector into a symmetrical square squircle.
-            Frame(prefix="normal", radius=task_r, inset=(10, 4), tint=None, margins=(6, 6, 6, 6)),
-            Frame(prefix="hover", radius=task_r, inset=(10, 4), tint="ColorScheme-Text", tint_opacity=0.06, margins=(6, 6, 6, 6)),
-            Frame(prefix="focus", radius=task_r, inset=(10, 4), tint="ColorScheme-Text", tint_opacity=0.11,
-                  inner_sheen_opacity=0.45, margins=(6, 6, 6, 6)),
-            Frame(prefix="attention", radius=task_r, inset=(10, 4), tint="ColorScheme-NeutralText", tint_opacity=0.18,
-                  margins=(6, 6, 6, 6)),
-            Frame(prefix="minimized", radius=task_r, inset=(10, 4), tint=None, margins=(6, 6, 6, 6)),
-            Frame(prefix="progress", radius=task_r, inset=(10, 4), tint="ColorScheme-Highlight", tint_opacity=0.18,
-                  margins=(6, 6, 6, 6)),
+            # Running unfocused app: clean centered bottom pill indicator, no muddy box.
+            Frame(prefix="normal", radius=task_r, inset=task_inset, tint=None,
+                  bottom_bar="#FFFFFF", bottom_bar_opacity=normal_bar_op, margins=task_margins),
+            # Hover: luminous frosted glass squircle matching the launcher tile hover.
+            Frame(prefix="hover", radius=task_r, inset=task_inset, tint="#FFFFFF", tint_opacity=hover_glass_op,
+                  inner_sheen_opacity=hover_sheen_op, margins=task_margins),
+            # Focused active app: luminous frosted squircle + delicate Gemini rainbow rim + vivid Gemini pill.
+            Frame(prefix="focus", radius=task_r, inset=task_inset, tint="#FFFFFF", tint_opacity=focus_glass_op,
+                  rim=True, rim_width=1.35, rim_opacity=0.82,
+                  bottom_bar="gemini", bottom_bar_opacity=0.95, margins=task_margins),
+            # Attention (e.g. unread ping): warm coral-rose glass squircle + coral rim, matching Power/alert accent.
+            Frame(prefix="attention", radius=task_r, inset=task_inset, tint="#EA4335", tint_opacity=attention_op,
+                  rim=True, rim_color="#EA4335", rim_width=1.25, rim_opacity=0.72,
+                  bottom_bar="#EA4335", bottom_bar_opacity=0.90, margins=task_margins),
+            # Minimized running app: subtle dimmed bottom indicator pill.
+            Frame(prefix="minimized", radius=task_r, inset=task_inset, tint=None,
+                  bottom_bar="#FFFFFF", bottom_bar_opacity=minimized_bar_op, margins=task_margins),
+            # Progress overlay: clean Gemini blue glass tint + blue rim.
+            Frame(prefix="progress", radius=task_r, inset=task_inset, tint="#4285F4", tint_opacity=0.22,
+                  rim=True, rim_color="#4285F4", rim_width=1.25, rim_opacity=0.65, margins=task_margins),
         ],
         # Active panel applet & calendar Days/Months/Years tab indicator: crisp rainbow
         # pill outline inset inside the top panel capsule so it never touches the outer rim.
@@ -462,7 +500,7 @@ def write_desktoptheme(schemes: dict, color_tokens: dict, shape_tokens: dict, ou
         for folder, strength in _variants(color_tokens, theme).items():
             for rel, frames in _files(shape_tokens, strength).items():
                 emit(f"{folder}/{rel}" if folder else rel, frames)
-        for rel, frames in _state_files(shape_tokens).items():
+        for rel, frames in _state_files(shape_tokens, theme == "Light").items():
             emit(rel, frames)
 
         out_dir.mkdir(parents=True, exist_ok=True)

@@ -37,6 +37,7 @@ apps.hiding = "dodgewindows";
 apps.addWidget("materialglass.launcher");
 const tasks = apps.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
+tasks.writeConfig("indicateAudioStreams", false);
 tasks.writeConfig("launchers", [
     "preferred://browser",
     "preferred://filemanager",

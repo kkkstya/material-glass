@@ -57,6 +57,7 @@ function configureClock(clock) {
 
 function configureTasks(tasks) {
     tasks.currentConfigGroup = ["General"];
+    tasks.writeConfig("indicateAudioStreams", false);
     tasks.writeConfig("launchers", [
         "preferred://browser",
         "preferred://filemanager",

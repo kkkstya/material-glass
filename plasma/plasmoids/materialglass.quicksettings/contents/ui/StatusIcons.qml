@@ -15,10 +15,35 @@ MouseArea {
     readonly property color iconColor: tokens.color.onSurface
 
     hoverEnabled: true
-    implicitWidth: row.implicitWidth + 8
-    implicitHeight: 32
+    cursorShape: Qt.PointingHandCursor
+    implicitWidth: row.implicitWidth + 20
+    implicitHeight: 38
     Layout.minimumWidth: implicitWidth
     Layout.preferredWidth: implicitWidth
+
+    // Luminous frosted glass pill consistent with dock task tiles and launcher active tabs.
+    Rectangle {
+        anchors.fill: parent
+        radius: height / 2
+        color: status.tokens.color.surfaceBright
+        opacity: status.expanded ? 0.52
+               : status.pressed ? 0.44
+               : status.containsMouse ? 0.34 : 0
+
+        Behavior on opacity {
+            NumberAnimation { duration: status.tokens.motion.fastEffects.duration }
+        }
+    }
+
+    M3.GeminiRim {
+        anchors.fill: parent
+        tokens: status.tokens
+        radius: height / 2
+        thickness: 1.35
+        active: true
+        baseOpacity: 0.85
+        visible: status.expanded
+    }
 
     function batteryIcon(percent, charging) {
         if (charging)
