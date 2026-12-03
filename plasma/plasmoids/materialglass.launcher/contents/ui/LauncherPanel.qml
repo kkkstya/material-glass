@@ -526,16 +526,31 @@ FocusScope {
                 height: grid.cellHeight
 
                 Rectangle {
-                    anchors.fill: parent
-                    anchors.margins: 4
+                    id: tileBg
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.leftMargin: 4
+                    anchors.rightMargin: 4
+                    anchors.topMargin: 2
+                    height: Math.min(parent.height - 4, tileContent.implicitHeight + 16)
                     radius: panel.tokens.shape.large
-                    color: panel.tokens.color.onSurface
-                    opacity: cellMouse.pressed ? 0.12
+                    color: cellMouse.pressed
+                           ? panel.tokens.color.secondaryContainer
+                           : panel.tokens.color.surfaceBright
+                    border.width: 1
+                    border.color: Qt.alpha(panel.tokens.color.primary, cellMouse.pressed ? 0.28 : 0.14)
+                    opacity: cellMouse.pressed ? 0.65
                            : (cellMouse.containsMouse || pinMouse.containsMouse
-                              || (grid.activeFocus && grid.currentIndex === cell.index)) ? 0.08 : 0
+                              || (grid.activeFocus && grid.currentIndex === cell.index)) ? 0.42 : 0
+
+                    Behavior on opacity {
+                        NumberAnimation { duration: panel.tokens.motion.fastEffects.duration }
+                    }
                 }
 
                 Column {
+                    id: tileContent
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
@@ -551,6 +566,14 @@ FocusScope {
                         height: 48
                         roundToIconSize: false
                         smooth: true
+                        scale: cellMouse.pressed ? 0.94 : (cellMouse.containsMouse ? 1.05 : 1.0)
+
+                        Behavior on scale {
+                            NumberAnimation {
+                                duration: panel.tokens.motion.fastSpatial.duration
+                                easing.type: Easing.OutCubic
+                            }
+                        }
                     }
                     Text {
                         width: parent.width
@@ -603,26 +626,32 @@ FocusScope {
                     }
                 }
 
-                // Quick pin/unpin star badge on hover (or always subtle when pinned in All apps).
+                // Quick pin/unpin star badge on hover (or subtle when pinned in All apps).
                 Rectangle {
                     visible: cell.favId.length > 0 && (cellMouse.containsMouse || pinMouse.containsMouse || (cell.isFav && panel.activeTab !== "pinned"))
-                    width: 24
-                    height: 24
-                    radius: 12
+                    width: 22
+                    height: 22
+                    radius: 11
                     anchors.top: parent.top
                     anchors.right: parent.right
-                    anchors.topMargin: 6
-                    anchors.rightMargin: 6
-                    color: cell.isFav ? panel.tokens.color.secondaryContainer : panel.tokens.color.surfaceContainerHighest
-                    opacity: (cellMouse.containsMouse || pinMouse.containsMouse) ? 1.0 : 0.75
+                    anchors.topMargin: 5
+                    anchors.rightMargin: 7
+                    color: cell.isFav ? panel.tokens.color.primaryContainer : panel.tokens.color.surfaceBright
+                    border.width: 1
+                    border.color: Qt.alpha(panel.tokens.color.primary, cell.isFav ? 0.20 : 0.10)
+                    opacity: (cellMouse.containsMouse || pinMouse.containsMouse) ? 0.96 : 0.72
+
+                    Behavior on opacity {
+                        NumberAnimation { duration: panel.tokens.motion.fastEffects.duration }
+                    }
 
                     M3.Symbol {
                         anchors.centerIn: parent
                         tokens: panel.tokens
                         name: "star"
-                        size: 14
+                        size: 13
                         filled: cell.isFav
-                        color: cell.isFav ? panel.tokens.color.onSecondaryContainer : panel.tokens.color.onSurfaceVariant
+                        color: cell.isFav ? panel.tokens.color.primary : panel.tokens.color.onSurfaceVariant
                     }
 
                     MouseArea {
