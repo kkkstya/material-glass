@@ -126,9 +126,9 @@ Theme={id}
 
 VARIANTS = {
     "dark": {"id": "materialglass.dark.desktop", "name": "Material Glass Dark", "scheme": "MaterialGlassDark",
-             "icons": "material-glass", "plasma": "material-glass-dark"},
+             "icons": "breeze-dark", "plasma": "material-glass-dark"},
     "light": {"id": "materialglass.light.desktop", "name": "Material Glass Light", "scheme": "MaterialGlassLight",
-              "icons": "material-glass", "plasma": "material-glass-light"},
+              "icons": "breeze", "plasma": "material-glass-light"},
 }
 
 

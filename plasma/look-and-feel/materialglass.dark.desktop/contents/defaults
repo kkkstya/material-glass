@@ -6,7 +6,7 @@ widgetStyle=MaterialGlass
 ColorScheme=MaterialGlassDark
 
 [kdeglobals][Icons]
-Theme=material-glass
+Theme=breeze-dark
 
 [plasmarc][Theme]
 name=material-glass-dark

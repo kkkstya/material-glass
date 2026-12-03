@@ -11,7 +11,6 @@ Outputs (committed to the repository, so installing needs no Python):
   sddm/material-glass/components/m3/         SDDM copy of the shared QML components
   style/qqc2/org/kde/materialglass/m3/       QQC2 style copy of Tokens.qml
   gtk/{dark,light}/gtk-{3,4}.0/gtk.css  GTK overrides
-  icons/material-glass/                      icon theme (Material Symbols)
 
 Requires the `materialyoucolor` and `fonttools` packages (see tools/requirements.txt):
   python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
@@ -30,7 +29,6 @@ sys.path.insert(0, str(ROOT / "tools"))
 from m3build.colors import build_all  # noqa: E402
 from m3build.desktoptheme import write_desktoptheme  # noqa: E402
 from m3build.gtk import write_gtk  # noqa: E402
-from m3build.icons import write_icons  # noqa: E402
 from m3build.kdecolors import write_color_schemes  # noqa: E402
 from m3build.lookandfeel import write_lookandfeel  # noqa: E402
 from m3build.qmltokens import write_qml_tokens  # noqa: E402
@@ -59,11 +57,9 @@ def main() -> int:
     outputs += write_sddm(ROOT)
     outputs += write_qqc2(ROOT)
     outputs += write_gtk(schemes, shape_tokens, ROOT / "gtk")
-    icons = write_icons(schemes, ROOT / "icons" / "material-glass")
 
     for path in outputs:
         print("wrote", path.relative_to(ROOT))
-    print(f"wrote {len(icons)} files under icons/material-glass")
     return 0
 
 

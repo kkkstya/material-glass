@@ -2,7 +2,7 @@
 # install.sh - per-user installer for Material Glass.
 #
 # Installs into ~/.local (nothing system-wide, no sudo):
-#   color schemes, the Plasma style, the plasmoids, the Global Themes and the icon theme.
+#   color schemes, the Plasma style, the plasmoids, and the Global Themes.
 # Everything else is opt-in:
 #
 #   ./install.sh                     install / update files
@@ -140,11 +140,11 @@ for id in "${STYLES[@]}"; do
 done
 rm -f "${XDG_CACHE_HOME:-$HOME/.cache}"/plasma_theme_material-glass*.kcache
 
-echo "Icon theme"
-mkdir -p "$DATA/icons"
-rm -rf "$DATA/icons/material-glass"
-cp -a "$ROOT/icons/material-glass" "$DATA/icons/material-glass"   # -a keeps the -symbolic symlinks
-rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/icon-cache.kcache"
+# Remove any custom icon theme left over from earlier versions (use stock Plasma Breeze icons).
+if [[ -d "$DATA/icons/material-glass" ]]; then
+  rm -rf "$DATA/icons/material-glass"
+  rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/icon-cache.kcache"
+fi
 
 echo "Plasmoids"
 rm -rf "$STAGE"
